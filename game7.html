@@ -1,0 +1,154 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Word Scramble</title>
+</head>
+<body>
+    <h2>Scrambled Word: <span id="word"></span></h2>
+    <input type="text" id="guess">
+    <button onclick="checkAnswer()">Submit</button>
+    <h3>Score: <span id="score">0</span></h3>
+    <button class="button" onclick="finishGame()" style="background: RED;">Finish Game</button>
+
+    <script>
+        const words = ["READING", "SPORTS", "ORANGE", "MEDITATE", "CONCEPTION", "EXPERIMENT", "CIRCUMPOSE", "ASTRONOMID", "APPLICATION"];
+        let word = words[Math.floor(Math.random() * words.length)];
+        document.getElementById("word").innerText = word.split('').sort(() => Math.random() - 0.5).join('');
+
+        let score = sessionStorage.getItem("wordScrambleScore") ? parseInt(sessionStorage.getItem("wordScrambleScore")) : 0;
+        document.getElementById("score").innerText = score;
+
+        function checkAnswer() {
+            if (document.getElementById("guess").value.toUpperCase() === word) {
+                score += 10;
+                sessionStorage.setItem("wordScrambleScore", score); // Save score
+                document.getElementById("score").innerText = score;
+                location.reload();
+            }
+        }
+        function finishGame() {
+            let games = JSON.parse(sessionStorage.getItem("games")) || {};
+            games["Scramble Word Game"] = score;
+            sessionStorage.setItem("games", JSON.stringify(games));
+            alert(`Your final score: ${score}. Returning to the portal...`);
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Word Scramble</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7fa;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        #word {
+            font-weight: bold;
+            color: #007BFF;
+            font-size: 2.2rem;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            font-size: 1rem;
+            width: 220px;
+            border: 2px solid #007BFF;
+            border-radius: 5px;
+            outline: none;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #0056b3;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:nth-of-type(1) {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .button {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            margin-top: 10px;
+        }
+
+        #score {
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Scrambled Word: <span id="word"></span></h2>
+    <input type="text" id="guess" placeholder="Type your guess here">
+    <button onclick="checkAnswer()">Submit</button>
+    <h3>Score: <span id="score">0</span></h3>
+    <button class="button" onclick="finishGame()">Finish Game</button>
+
+    <script>
+        const words = ["READING", "SPORTS", "ORANGE", "MEDITATE", "CONCEPTION", "EXPERIMENT", "CIRCUMPOSE", "ASTRONOMID", "APPLICATION"];
+        let word = words[Math.floor(Math.random() * words.length)];
+        document.getElementById("word").innerText = word.split('').sort(() => Math.random() - 0.5).join('');
+
+        let score = sessionStorage.getItem("wordScrambleScore") ? parseInt(sessionStorage.getItem("wordScrambleScore")) : 0;
+        document.getElementById("score").innerText = score;
+
+        function checkAnswer() {
+            if (document.getElementById("guess").value.toUpperCase() === word) {
+                score += 10;
+                sessionStorage.setItem("wordScrambleScore", score);
+                document.getElementById("score").innerText = score;
+                location.reload();
+            } else {
+                alert("Incorrect! Try again.");
+            }
+        }
+
+        function finishGame() {
+            let games = JSON.parse(sessionStorage.getItem("games")) || {};
+            games["Scramble Word Game"] = score;
+            sessionStorage.setItem("games", JSON.stringify(games));
+            alert(`Your final score: ${score}. Returning to the portal...`);
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>
