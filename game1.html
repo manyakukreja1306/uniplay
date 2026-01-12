@@ -1,73 +1,531 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emoji Guessing Game</title>
+    <title>TechMoji - Tech Emoji Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            accent: '#d946ef',
+                            glow: '#4c1d95',
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(to bottom, rgba(5,5,5,0.3), rgba(5,5,5,1))',
+                        'neon-glow': 'radial-gradient(circle at center, rgba(217, 70, 239, 0.15) 0%, rgba(5, 5, 5, 0) 70%)',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            background: #f4f4f4;
-            color: #333;
+        * {
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .game-container {
-            max-width: 350px;
-            margin: auto;
-            padding: 20px;
-            border-radius: 10px;
-            background: white;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+
+        ::-webkit-scrollbar {
+            width: 8px;
         }
-        .emoji {
-            font-size: 2.5rem;
-            margin: 20px 0;
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
         }
-        input, select, button {
-            padding: 10px;
-            font-size: 1rem;
-            margin-top: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            width: 90%;
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
         }
-        button {
-            background: #007bff;
-            color: white;
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #050505;
+            color: #e5e5e5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .difficulty-selector {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s ease;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .difficulty-selector:hover {
+            transform: translateY(-2px);
+            border-color: rgba(217, 70, 239, 0.3);
+        }
+
+        .difficulty-label {
+            font-weight: 600;
+            color: #e5e5e5;
+        }
+
+        .difficulty-select {
+            padding: 8px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 16px;
+            font-weight: 500;
+            color: #e5e5e5;
+            outline: none;
             cursor: pointer;
+            transition: all 0.3s ease;
         }
-        button:hover {
-            background: #0056b3;
+
+        .difficulty-select:focus {
+            border-color: #d946ef;
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
         }
-        #result {
-            font-weight: bold;
-            margin-top: 10px;
+
+        .difficulty-select option {
+            background: #1a1a1a;
+            color: #e5e5e5;
+        }
+
+        .emoji-display {
+            font-size: 4rem;
+            margin: 32px 0;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .emoji-display:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+        }
+
+        .guess-input {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e5e5e5;
+            outline: none;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .guess-input:focus {
+            border-color: #d946ef;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .guess-input::placeholder {
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: white;
+            color: black;
+        }
+
+        .btn-primary:hover {
+            background: #e5e5e5;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: black;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e5e5;
+        }
+
+        .btn-danger {
+            background: white;
+            color: black;
+            grid-column: 1 / -1;
+        }
+
+        .btn-danger:hover {
+            background: #e5e5e5;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .info-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #d946ef;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .timer-card {
+            background: rgba(251, 191, 36, 0.05);
+            border-color: rgba(251, 191, 36, 0.2);
+            grid-column: 1 / -1;
+        }
+
+        .timer-card .info-value {
+            color: #fbbf24;
+            animation: timerPulse 1s ease-in-out infinite;
+        }
+
+        .timer-card .info-label {
+            color: #fbbf24;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .timer-warning {
+            background: rgba(239, 68, 68, 0.1) !important;
+            border-color: rgba(239, 68, 68, 0.3) !important;
+        }
+
+        .timer-warning .info-value {
+            color: #ef4444 !important;
+            animation: urgentPulse 0.5s ease-in-out infinite;
+        }
+
+        .timer-warning .info-label {
+            color: #ef4444 !important;
+        }
+
+        @keyframes urgentPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            color: #10b981;
+            border: 2px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .feedback.incorrect {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            color: #ef4444;
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .hint {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1));
+            color: #10b981;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-style: italic;
+            font-weight: 500;
+            margin: 16px 0;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .hint.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(217, 70, 239, 0.3);
+            border-radius: 50%;
+            border-top-color: #d946ef;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 32px 24px;
+                margin: 20px;
+            }
+
+            .emoji-display {
+                font-size: 3rem;
+                margin: 24px 0;
+                padding: 20px;
+            }
+
+            .difficulty-selector {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+
+            .buttons-container {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .timer-card {
+                grid-column: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .game-container {
+                padding: 24px 16px;
+            }
+
+            .emoji-display {
+                font-size: 2.5rem;
+                padding: 16px;
+            }
+
+            .guess-input {
+                padding: 14px 16px;
+                font-size: 16px;
+            }
+
+            .btn {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
         }
     </style>
 </head>
-<body>
-    <h1>Emoji Guessing Game</h1>
-    <label for="level">Select Difficulty:</label>
-    <select id="level" onchange="changeLevel()">
-        <option value="medium">Medium</option>
-        <option value="hard">Hard</option>
-    </select>
-    <div class="game-container">
-        <div id="emoji-display" class="emoji"></div>
-        <input type="text" id="guess" placeholder="Enter your guess">
-        <button onclick="checkGuess()">Submit</button>
-        <p id="result"></p>
-        <p>Score: <span id="score">0</span></p>
-        <button onclick="finishGame()" style="background: red;">Finish Game</button>
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white">
+
+    <div class="fixed top-10% left-[-10%] w-[600px] h-[600px] bg-fuchsia-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+    <div class="fixed bottom-10% right-[-10%] w-[600px] h-[600px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 glass border-b-0 border-white/5">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl tracking-tight group">
+                <span class="font-sans font-light text-white">UNI</span>
+                <span class="font-serif italic text-fuchsia-400 group-hover:text-fuchsia-300 transition-colors">Play</span>
+            </a>
+            
+            <button onclick="returnToMenu()" class="hidden md:flex items-center gap-2 border border-white/10 rounded-full px-5 py-2 text-xs uppercase tracking-widest hover:border-fuchsia-500/50 hover:bg-fuchsia-500/10 transition-all duration-500 group">
+                <i data-lucide="arrow-left" class="w-3 h-3 group-hover:-translate-x-1 transition-transform"></i>
+                <span>Back to Menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="relative min-h-screen pt-24 pb-12">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="text-center mb-12 animate-fade-in">
+                <div class="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500 animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-widest text-neutral-300">Tech Emoji Challenge</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tight text-white mb-6 leading-[1.1]">
+                    <span class="block">Tech</span>
+                    <span class="block italic font-light bg-clip-text text-transparent bg-gradient-to-r from-white via-fuchsia-200 to-fuchsia-400 pb-2">Moji</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-neutral-400 font-light max-w-2xl mx-auto leading-relaxed">
+                    Decode the Tech World Through Emojis
+                </p>
+            </div>
+
+            <div class="difficulty-selector animate-fade-in">
+                <label class="difficulty-label" for="level">Difficulty Level:</label>
+                <select id="level" class="difficulty-select" onchange="changeLevel()">
+                    <option value="medium">Medium Challenge</option>
+                    <option value="hard">Hard Mode</option>
+                </select>
+            </div>
+
+            <div class="glass rounded-2xl p-8 md:p-12 border border-white/10 animate-fade-in max-w-3xl mx-auto">
+                <div id="emoji-display" class="emoji-display"></div>
+                
+                <div class="input-container">
+                    <input 
+                        type="text" 
+                        id="guess" 
+                        class="guess-input" 
+                        placeholder="What tech concept do these emojis represent?" 
+                        onkeydown="if(event.key==='Enter') checkGuess()"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="buttons-container">
+                    <button class="btn btn-primary" onclick="checkGuess()">
+                        Submit Answer
+                    </button>
+                    <button class="btn btn-secondary" onclick="showHint()">
+                        Get Hint
+                    </button>
+                    <button class="btn btn-danger" onclick="finishGame()">
+                        Finish Game
+                    </button>
+                </div>
+
+                <div id="hint" class="hint"></div>
+                <div id="result" class="feedback"></div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <span class="info-value" id="score">0</span>
+                        <div class="info-label">Score</div>
+                    </div>
+                    <div class="info-card">
+                        <span class="info-value" id="level-display">Medium</span>
+                        <div class="info-label">Level</div>
+                    </div>
+                    <div class="info-card timer-card" id="timer-card">
+                        <span class="info-value" id="timer">30</span>
+                        <div class="info-label">Seconds Left</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    
+
+    <footer class="bg-black border-t border-white/5 py-12 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-fuchsia-500/50 to-transparent"></div>
+        <div class="max-w-screen-2xl mx-auto px-6 text-center">
+            <a href="#" class="text-lg tracking-tight font-serif italic text-white">UNIPlay</a>
+
+        </div>
+    </footer>
+
     <script>
+        lucide.createIcons();
+
         const levels = {
             medium: [
                 { emoji: "❌🍽️📄", answer: "Cross Platform" },
-                { emoji: "👨‍💻🍎", answer: "Steve Jobs" },
                 { emoji: "💻🧑‍🏫", answer: "Machine Learning" },
                 { emoji: "☁️💻", answer: "Cloud Computing" },
                 { emoji: "📦🔗", answer: "Blockchain" },
@@ -93,53 +551,181 @@
 
         let currentLevel = "medium";
         let score = 0;
+        let lastEmoji = "";
+        let timer;
+        let timeLeft = 30;
+        let currentQuestion = null;
 
         function getRandomQuestion() {
-            return levels[currentLevel][Math.floor(Math.random() * levels[currentLevel].length)];
+            let question;
+            do {
+                question = levels[currentLevel][Math.floor(Math.random() * levels[currentLevel].length)];
+            } while (question.emoji === lastEmoji);
+            lastEmoji = question.emoji;
+            return question;
         }
 
         function loadQuestion() {
-            const question = getRandomQuestion();
-            document.getElementById("emoji-display").innerText = question.emoji;
-            document.getElementById("emoji-display").dataset.answer = question.answer;
+            currentQuestion = getRandomQuestion();
+            const emojiDisplay = document.getElementById("emoji-display");
+            
+            emojiDisplay.innerHTML = '<div class="loading"></div>';
+            
+            setTimeout(() => {
+                emojiDisplay.innerText = currentQuestion.emoji;
+                emojiDisplay.dataset.answer = currentQuestion.answer;
+            }, 500);
+
+            document.getElementById("guess").value = "";
+            hideResult();
+            hideHint();
+            resetTimer();
+            
+            setTimeout(() => {
+                document.getElementById("guess").focus();
+            }, 600);
         }
 
         function checkGuess() {
+            clearInterval(timer);
             const userGuess = document.getElementById("guess").value.trim();
-            const correctAnswer = document.getElementById("emoji-display").dataset.answer;
+            const correctAnswer = currentQuestion.answer.trim();
             const resultDisplay = document.getElementById("result");
 
             if (userGuess.toLowerCase() === correctAnswer.toLowerCase()) {
-                score+=10;
-                document.getElementById("score").innerText = score;
-                resultDisplay.innerText = "Correct!";
+                score += 10;
+                showResult("Correct! Well done!", "correct");
+                
+                document.getElementById("emoji-display").style.animation = "pulse 0.5s ease-in-out 3";
             } else {
-                resultDisplay.innerText = "Wrong! The answer was: " + correctAnswer;
+                showResult(`Wrong! The answer was: ${correctAnswer}`, "incorrect");
             }
 
+            document.getElementById("score").innerText = score;
+
             setTimeout(() => {
-                document.getElementById("guess").value = "";
-                resultDisplay.innerText = "";
                 loadQuestion();
-            }, 2000);
+            }, 3000);
+        }
+
+        function showResult(message, type) {
+            const resultDisplay = document.getElementById("result");
+            resultDisplay.innerText = message;
+            resultDisplay.className = `feedback ${type} show`;
+        }
+
+        function hideResult() {
+            const resultDisplay = document.getElementById("result");
+            resultDisplay.className = "feedback";
         }
 
         function changeLevel() {
-            currentLevel = document.getElementById("level").value;
+            const levelSelect = document.getElementById("level");
+            currentLevel = levelSelect.value;
+            
+            const levelDisplay = document.getElementById("level-display");
+            levelDisplay.innerText = currentLevel.charAt(0).toUpperCase() + currentLevel.slice(1);
+            
             score = 0;
             document.getElementById("score").innerText = score;
+            
             loadQuestion();
         }
 
-        function finishGame() {
-            let games = JSON.parse(sessionStorage.getItem("games")) || {};
-            games["Emoji Guessing Game"] = score;
-            sessionStorage.setItem("games", JSON.stringify(games));
-            alert(`Your final score: ${score}. Returning to the portal...`);
-            window.location.href = "index.html"; 
+        function showHint() {
+            const answer = currentQuestion.answer;
+            const hintLetter = answer.charAt(0).toUpperCase();
+            const hintDisplay = document.getElementById("hint");
+            hintDisplay.innerText = `Hint: Starts with "${hintLetter}" and has ${answer.length} characters`;
+            hintDisplay.classList.add("show");
         }
 
-        loadQuestion();
+        function hideHint() {
+            const hintDisplay = document.getElementById("hint");
+            hintDisplay.classList.remove("show");
+        }
+
+        function finishGame() {
+            clearInterval(timer);
+            
+            if (!window.gameData) {
+                window.gameData = { games: {} };
+            }
+            window.gameData.games["TechMoji Game"] = score;
+            
+            const message = score >= 50 ? 
+                `Excellent! Final Score: ${score}` : 
+                score >= 20 ? 
+                `Good job! Final Score: ${score}` : 
+                `Keep practicing! Final Score: ${score}`;
+            
+            showResult(`${message}. Returning to portal...`, score >= 20 ? "correct" : "incorrect");
+            
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 3000);
+        }
+
+        function returnToMenu() {
+            const score = parseInt(document.getElementById('score').innerText) || 0;
+            let games = JSON.parse(sessionStorage.getItem("games")) || {};
+            games["TechMoji Game"] = score;
+            sessionStorage.setItem("games", JSON.stringify(games));
+            window.location.href = "index.html";
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            const timerDisplay = document.getElementById("timer");
+            const timerCard = document.getElementById("timer-card");
+            
+            timerDisplay.innerText = timeLeft;
+            timerCard.classList.remove("timer-warning");
+
+            timer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.innerText = timeLeft;
+
+                if (timeLeft <= 10) {
+                    timerCard.classList.add("timer-warning");
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    const correctAnswer = currentQuestion.answer.trim();
+                    showResult(`Time's up! The answer was: ${correctAnswer}`, "incorrect");
+
+                    setTimeout(() => {
+                        loadQuestion();
+                    }, 3000);
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            startTimer();
+        }
+
+        function initGame() {
+            document.getElementById("level-display").innerText = "Medium";
+            
+            loadQuestion();
+            
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'h' || event.key === 'H') {
+                    if (event.ctrlKey || event.metaKey) {
+                        event.preventDefault();
+                        showHint();
+                    }
+                } else if (event.key === 'Escape') {
+                    hideHint();
+                    hideResult();
+                }
+            });
+        }
+
+        initGame();
     </script>
 </body>
 </html>

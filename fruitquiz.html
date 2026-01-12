@@ -1,127 +1,944 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz-Programming</title>
+    <title>Fruit Quiz - Master Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            accent: '#d946ef',
+                            glow: '#4c1d95',
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(to bottom, rgba(5,5,5,0.3), rgba(5,5,5,1))',
+                        'neon-glow': 'radial-gradient(circle at center, rgba(217, 70, 239, 0.15) 0%, rgba(5, 5, 5, 0) 70%)',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        .mainheader {
-            display: flex;
-            background-color: aliceblue;
-            justify-content: center;
-            align-items: center;
-            height: 100px;
-            width: 100%;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .topic {
-            display: flex;
-            background-color: black;
-            height: 60px;
-            width: 100%;
-            justify-content: center;
-            align-items: center;
+
+        ::-webkit-scrollbar {
+            width: 8px;
         }
-        h1 { color: black; }
-        h2 { color: white; font-family: Georgia, 'Times New Roman', Times, serif; }
-        .container {
-            display: flex;
-            background-color: antiquewhite;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 20px;
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
         }
-        .quesanscont {
-            display: flex;
-            flex-direction: column;
-            background-color: lightgray;
-            border: solid black 2px;
-            border-radius: 10px;
-            padding: 20px;
-            width: 80%;
-            max-width: 600px;
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
         }
-        .question { margin-bottom: 15px; }
-        .question img {
-            width: 100px;
-            height: 100px;
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #050505;
+            color: #e5e5e5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .question-block {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .question-block:hover {
+            transform: translateY(-4px);
+            border-color: rgba(217, 70, 239, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            gap: 16px;
+        }
+
+        .question-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e5e5e5;
             display: block;
-            margin: 10px auto;
+            line-height: 1.6;
+            flex: 1;
         }
-        .question input {
+
+        .question-number {
+            background: linear-gradient(135deg, #d946ef, #a855f7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-right: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(217, 70, 239, 0.3);
+        }
+
+        .fruit-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 16px;
+            margin: 20px auto;
             display: block;
-            width: 100%;
-            padding: 5px;
-            margin-top: 5px;
-            text-align: center;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
         }
-        #result {
-            text-align: center;
+
+        .fruit-image:hover {
+            transform: scale(1.05);
+            border-color: #d946ef;
+            box-shadow: 0 12px 30px rgba(217, 70, 239, 0.4);
+        }
+
+        .fruit-image-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fruit-image-fallback {
+            font-size: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(217, 70, 239, 0.1);
+            width: 200px;
+            height: 200px;
+            border-radius: 16px;
+            margin: 20px auto;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hint-button {
+            background: white;
+            color: black;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 2px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .hint-button:hover {
+            background: #e5e5e5;
+        }
+
+        .hint-button:active {
+            transform: translateY(0);
+        }
+
+        .hint-box {
+            background: linear-gradient(135deg, rgba(254, 243, 199, 0.1), rgba(253, 230, 138, 0.1));
+            border: 2px solid rgba(245, 158, 11, 0.3);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin: 12px 0;
+            display: none;
+            position: relative;
+            overflow: hidden;
+            animation: hintSlideIn 0.3s ease;
+        }
+
+        .hint-box.show {
+            display: block;
+        }
+
+        @keyframes hintSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hint-box::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .hint-text {
+            color: #fbbf24;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding-left: 0;
+            line-height: 1.4;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 18px 24px;
             font-size: 18px;
-            font-weight: bold;
-            margin-top: 10px;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e5e5e5;
+            outline: none;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .answer-input:focus {
+            border-color: #d946ef;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .answer-input::placeholder {
+            color: #6b7280;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            color: #10b981;
+            border: 2px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .feedback.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            color: #ef4444;
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: white;
+            color: black;
+        }
+
+        .btn-primary:hover {
+            background: #e5e5e5;
+        }
+
+        .btn-warning {
+            background: white;
+            color: black;
+        }
+
+        .btn-warning:hover {
+            background: #e5e5e5;
+        }
+
+        .btn-danger {
+            background: white;
+            color: black;
+        }
+
+        .btn-danger:hover {
+            background: #e5e5e5;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: black;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e5e5;
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, rgba(217, 70, 239, 0.1), rgba(168, 85, 247, 0.1));
+            padding: 24px;
+            border-radius: 20px;
+            border: 2px solid rgba(217, 70, 239, 0.3);
+            text-align: center;
+            margin: 24px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #d946ef;
+            animation: scoreGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes scoreGlow {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #d946ef, #a855f7);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .celebration {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #d946ef;
+            border-radius: 50%;
+            animation: particleBurst 2s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-200px);
+            }
+        }
+
+        .quiz-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #d946ef;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 32px 24px;
+                margin: 20px;
+            }
+
+            .question-block {
+                padding: 24px;
+            }
+
+            .question-header {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .fruit-image {
+                width: 150px;
+                height: 150px;
+            }
+
+            .buttons-container {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .quiz-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .game-container {
+                padding: 24px 16px;
+            }
+
+            .question-block {
+                padding: 20px;
+            }
+
+            .fruit-image {
+                width: 120px;
+                height: 120px;
+            }
+
+            .btn {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+
+            .quiz-stats {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
-<body>
-    <div class="mainheader"><h1>QUIZ !</h1></div>
-    <div class="topic"><h2>Identify The Fruits!</h2></div>
-    <div class="container">
-        <form id="quizForm">
-            <div class="quesanscont">
-                <div class="question">
-                    <label for="ans1">Question 1:</label>
-                    <img src="fruit1.jpeg" alt="Fruit 1">
-                    <input type="text" id="ans1" name="ans1" placeholder="Name The Fruit!">
-                </div>
-                <div class="question">
-                    <label for="ans2">Question 2:</label>
-                    <img src="fruit2.jpeg" alt="Fruit 2">
-                    <input type="text" id="ans2" name="ans2" placeholder="Name The Fruit!">
-                </div>
-                <div class="question">
-                    <label for="ans3">Question 3:</label>
-                    <img src="fruit3.jpeg" alt="Fruit 3">
-                    <input type="text" id="ans3" name="ans3" placeholder="Name The Fruit!">
-                </div>
-                <div class="question">
-                    <label for="ans4">Question 4:</label>
-                    <img src="fruit4.jpg" alt="Fruit 4">
-                    <input type="text" id="ans4" name="ans4" placeholder="Name The Fruit!">
-                </div>
-                <div class="question">
-                    <label for="ans5">Question 5:</label>
-                    <img src="fruit5.jpeg" alt="Fruit 5">
-                    <input type="text" id="ans5" name="ans5" placeholder="Name The Fruit!">
-                </div>
-                <button type="button" onclick="showHint()">Hint</button><br>
-                <button type="button" onclick="checkAnswers()">Submit</button><br>
-                <button type="button" onclick="finishGame()">Finish</button>
-                <div id="result"></div>
-                </div>
-        </form>
-        
-    <script>
-        function checkAnswers() {
-            let correctAnswers = ["pomegranate", "banana", "apple", "kiwi", "orange"];
-            let score = 0;
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white">
+
+    <div class="fixed top-10% left-[-10%] w-[600px] h-[600px] bg-fuchsia-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+    <div class="fixed bottom-10% right-[-10%] w-[600px] h-[600px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 glass border-b-0 border-white/5">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl tracking-tight group">
+                <span class="font-sans font-light text-white">UNI</span>
+                <span class="font-serif italic text-fuchsia-400 group-hover:text-fuchsia-300 transition-colors">Play</span>
+            </a>
             
-            for (let i = 1; i <= correctAnswers.length; i++) {
-                let userAnswer = document.getElementById("ans" + i).value.trim().toLowerCase();
-                if (userAnswer === correctAnswers[i - 1]) {
-                    score++;
+            <button onclick="returnToMenu()" class="hidden md:flex items-center gap-2 border border-white/10 rounded-full px-5 py-2 text-xs uppercase tracking-widest hover:border-fuchsia-500/50 hover:bg-fuchsia-500/10 transition-all duration-500 group">
+                <i data-lucide="arrow-left" class="w-3 h-3 group-hover:-translate-x-1 transition-transform"></i>
+                <span>Back to Menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="relative min-h-screen pt-24 pb-12">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="text-center mb-12 animate-fade-in">
+                <div class="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500 animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-widest text-neutral-300">Early Learning Challenge</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tight text-white mb-6 leading-[1.1]">
+                    <span class="block">Fruit</span>
+                    <span class="block italic font-light bg-clip-text text-transparent bg-gradient-to-r from-white via-fuchsia-200 to-fuchsia-400 pb-2">Quiz</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-neutral-400 font-light max-w-2xl mx-auto leading-relaxed">
+                    Identify The Delicious Fruits
+                </p>
+            </div>
+
+            <div class="glass rounded-2xl p-8 md:p-12 border border-white/10 animate-fade-in max-w-5xl mx-auto">
+                <form id="quizForm"></form>
+                
+                <div class="buttons-container">
+                    <button type="button" class="btn btn-primary" onclick="checkAnswers()">
+                        Submit Quiz
+                    </button>
+                    <button type="button" class="btn btn-warning" onclick="showAllHints()">
+                        Show All Hints
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="gotomainpg()">
+                        Finish
+                    </button>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+
+                <div id="result" class="result-container" style="display: none;">
+                    <div class="result-text"></div>
+                </div>
+
+                <div class="quiz-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="questionsCount">5</span>
+                        <div class="stat-label">Questions</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="currentScore">0</span>
+                        <div class="stat-label">Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="hintsUsed">0</span>
+                        <div class="stat-label">Hints Used</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-black border-t border-white/5 py-12 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-fuchsia-500/50 to-transparent"></div>
+        <div class="max-w-screen-2xl mx-auto px-6 text-center">
+            <a href="#" class="text-lg tracking-tight font-serif italic text-white">UNIPlay</a>
+            
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        const fruits = [
+            { 
+                name: "apple", 
+                image: "images/apple.jpg", 
+                hint: "A red or green fruit that keeps the doctor away when eaten daily." 
+            },
+            { 
+                name: "banana", 
+                image: "images/banana.jpg", 
+                hint: "Yellow curved fruit that monkeys love, rich in potassium." 
+            },
+            { 
+                name: "orange", 
+                image: "images/orange.jpg", 
+                hint: "Round citrus fruit, same name as its color, full of vitamin C." 
+            },
+            
+            { 
+                name: "strawberry", 
+                image: "images/strawberry.jpg", 
+                hint: "Red heart-shaped fruit with tiny seeds on the outside." 
+            },
+            { 
+                name: "pineapple", 
+                image: "images/pineapple.jpg", 
+                hint: "Tropical fruit with a spiky exterior and sweet yellow interior." 
+            },
+            
+            { 
+                name: "cherry", 
+                image: "images/cherry.jpg", 
+                hint: "Small red fruit that often comes in pairs on a stem." 
+            },
+            { 
+                name: "kiwi", 
+                image: "images/kiwi.jpg", 
+                hint: "Brown fuzzy exterior with bright green flesh and tiny black seeds." 
+            },
+            { 
+                name: "mango", 
+                image: "images/mango.jpg", 
+                hint: "Tropical orange fruit known as the king of fruits." 
+            },
+            
+            { 
+                name: "papaya", 
+                image: "images/papaya.jpg", 
+                hint: "Large orange tropical fruit with black seeds in the center." 
+            },
+            { 
+                name: "blueberry", 
+                image: "images/blueberry.jpg", 
+                hint: "Tiny blue round fruit, great in muffins and pancakes." 
+            },
+            
+        ];
+
+        const selected = fruits.sort(() => Math.random() - 0.5).slice(0, 5);
+        const form = document.getElementById("quizForm");
+        let answered = 0;
+        let hintsUsed = 0;
+
+        // Generate quiz questions with modern styling and hints
+        selected.forEach((item, index) => {
+            const block = document.createElement("div");
+            block.className = "question-block";
+            block.innerHTML = `
+                <div class="question-header">
+                    <label class="question-label">
+                        <span class="question-number">Q${index + 1}</span>
+                        Identify this fruit:
+                    </label>
+                    <button type="button" class="hint-button" onclick="toggleHint(${index})">
+                        <span>Hint</span>
+                    </button>
+                </div>
+                <div class="fruit-image-container">
+                    <img 
+                        src="${item.image}" 
+                        alt="Fruit to identify" 
+                        class="fruit-image"
+                        loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="fruit-image-fallback" style="display: none;">
+                        ?
+                    </div>
+                </div>
+                <div id="hint${index}" class="hint-box">
+                    <div class="hint-text">${item.hint}</div>
+                </div>
+                <input 
+                    type="text" 
+                    id="ans${index}" 
+                    class="answer-input"
+                    placeholder="Name the fruit..."
+                    oninput="updateProgress()"
+                    autocomplete="off"
+                >
+                <div id="feedback${index}" class="feedback"></div>
+            `;
+            form.appendChild(block);
+        });
+
+        function toggleHint(index) {
+            const hintBox = document.getElementById(`hint${index}`);
+            const isShowing = hintBox.classList.contains('show');
+            
+            if (!isShowing) {
+                hintBox.classList.add('show');
+                hintsUsed++;
+                updateHintsCounter();
+                
+                const hintButton = hintBox.parentNode.querySelector('.hint-button');
+                hintButton.style.background = 'white';
+                hintButton.innerHTML = '<span>Hint Shown</span>';
+            } else {
+                hintBox.classList.remove('show');
+                const hintButton = hintBox.parentNode.querySelector('.hint-button');
+                hintButton.style.background = 'white';
+                hintButton.innerHTML = '<span>Hint</span>';
+            }
+        }
+
+        function showAllHints() {
+            for (let i = 0; i < selected.length; i++) {
+                const hintBox = document.getElementById(`hint${i}`);
+                if (!hintBox.classList.contains('show')) {
+                    hintBox.classList.add('show');
+                    hintsUsed++;
+                    
+                    const hintButton = hintBox.parentNode.querySelector('.hint-button');
+                    hintButton.style.background = 'white';
+                    hintButton.innerHTML = '<span>Hint Shown</span>';
                 }
             }
+            updateHintsCounter();
+        }
+
+        function updateHintsCounter() {
+            document.getElementById('hintsUsed').innerText = hintsUsed;
+        }
+
+        function updateProgress() {
+            const inputs = document.querySelectorAll('.answer-input');
+            answered = 0;
+            inputs.forEach(input => {
+                if (input.value.trim() !== '') {
+                    answered++;
+                }
+            });
             
-            document.getElementById("result").innerText = "Your Score: " + score + "/5";
+            const progress = (answered / selected.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
         }
-        function showHint(){
-            window.location.href='hint.html';
+
+        function showFeedback(element, message, type) {
+            element.innerText = message;
+            element.className = `feedback ${type} show`;
         }
-        function finishGame() {
-            alert(`Returning to the portal...`);
-            window.location.href ="index.html"; }
+
+        function createCelebrationEffect() {
+            const colors = ['#d946ef', '#a855f7', '#f59e0b', '#ec4899'];
+            
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (i * 24) * (Math.PI / 180);
+                const velocity = 50 + Math.random() * 40;
+                const deltaX = Math.cos(angle) * velocity;
+                const deltaY = Math.sin(angle) * velocity;
+                
+                particle.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    if (particle.parentNode) {
+                        particle.remove();
+                    }
+                }, 2000);
+            }
+        }
+
+        function checkAnswers() {
+            let score = 0;
+            let allFilled = true;
+
+            selected.forEach((item, index) => {
+                const userInput = document.getElementById(`ans${index}`).value.trim().toLowerCase();
+                const correctAnswer = item.name.toLowerCase();
+                const feedback = document.getElementById(`feedback${index}`);
+
+                if (userInput === "") {
+                    showFeedback(feedback, "Please enter an answer.", "wrong");
+                    allFilled = false;
+                } else if (userInput === correctAnswer) {
+                    showFeedback(feedback, "Correct! Great job!", "correct");
+                    score=score+10;
+                } else {
+                    showFeedback(feedback, `Wrong! Correct answer: ${item.name}`, "wrong");
+                }
+            });
+
+            document.getElementById('currentScore').innerText = score;
+
+            const resultContainer = document.getElementById("result");
+            const resultText = resultContainer.querySelector('.result-text');
+            
+            if (allFilled) {
+                const percentage = (score / 50) * 100;
+                let message = "";
+
+                if (percentage >= 80) {
+                    message = `Fruit Expert! Your Score: ${score} / 50`;
+                    if (hintsUsed === 0) {
+                        message += " Perfect - No hints needed!";
+                    }
+                    createCelebrationEffect();
+                } else if (percentage >= 60) {
+                    message = `Good Job! Your Score: ${score} / 50`;
+                } else if (percentage >= 40) {
+                    message = `Keep Learning! Your Score: ${score} / 50`;
+                } else {
+                    message = `Try Again! Your Score: ${score} / 50`;
+                }
+
+                resultText.innerHTML = message;
+                resultContainer.style.display = "block";
+
+                let games = JSON.parse(sessionStorage.getItem("games")) || {};
+                games["Fruit Quiz"] = score;
+                sessionStorage.setItem("games", JSON.stringify(games));
+
+                resultContainer.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function returnToMenu() {
+            const score = parseInt(document.getElementById('currentScore').innerText, 10) || 0;
+            let games = JSON.parse(sessionStorage.getItem("games")) || {};
+            games["Fruit Quiz"] = score;
+            sessionStorage.setItem("games", JSON.stringify(games));
+            window.location.href = "index.html";
+        }
+
+        function gotomainpg() {
+            if (confirm("Are you sure you want to finish the quiz? Your progress will be lost.")) {
+                location.reload();
+            }
+        }
+
+        function resetQuiz() {
+            const inputs = document.querySelectorAll('.answer-input');
+            inputs.forEach(input => {
+                input.value = '';
+            });
+            
+            const feedbacks = document.querySelectorAll('.feedback');
+            feedbacks.forEach(feedback => {
+                feedback.className = 'feedback';
+            });
+            
+            const hints = document.querySelectorAll('.hint-box');
+            hints.forEach(hint => {
+                hint.classList.remove('show');
+            });
+            
+            const hintButtons = document.querySelectorAll('.hint-button');
+            hintButtons.forEach(button => {
+                button.style.background = 'white';
+                button.innerHTML = '<span>Hint</span>';
+            });
+            
+            answered = 0;
+            hintsUsed = 0;
+            updateHintsCounter();
+            document.getElementById('currentScore').innerText = '0';
+            
+            document.getElementById('progressBar').style.width = '0%';
+            
+            document.getElementById('result').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && event.ctrlKey) {
+                checkAnswers();
+            } else if (event.key === 'r' && event.ctrlKey) {
+                event.preventDefault();
+                resetQuiz();
+            }
+        });
+
+        let autoSaveData = {};
         
+        function autoSave() {
+            const inputs = document.querySelectorAll('.answer-input');
+            inputs.forEach((input, index) => {
+                autoSaveData[`ans${index}`] = input.value;
+            });
+        }
+        
+        function loadAutoSave() {
+            const inputs = document.querySelectorAll('.answer-input');
+            inputs.forEach((input, index) => {
+                if (autoSaveData[`ans${index}`]) {
+                    input.value = autoSaveData[`ans${index}`];
+                }
+            });
+            updateProgress();
+        }
+        
+        setInterval(autoSave, 2000);
+        
+        setTimeout(loadAutoSave, 100);
     </script>
 </body>
 </html>

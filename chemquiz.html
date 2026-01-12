@@ -1,126 +1,632 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chemistry Quiz</title>
+    <title>Chemistry Quiz - Element Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            accent: '#d946ef',
+                            glow: '#4c1d95',
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(to bottom, rgba(5,5,5,0.3), rgba(5,5,5,1))',
+                        'neon-glow': 'radial-gradient(circle at center, rgba(217, 70, 239, 0.15) 0%, rgba(5, 5, 5, 0) 70%)',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body {
-            background-color: #f4f4f4;
-            font-family: Arial, sans-serif;
+        * {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #050505;
+            color: #e5e5e5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .question-block {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .question-block:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .question-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e5e5e5;
+            margin-bottom: 16px;
+            display: block;
+            line-height: 1.6;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #d946ef, #a855f7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-right: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 18px;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e5e5e5;
+            outline: none;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+
+        .answer-input:focus {
+            border-color: #d946ef;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
+        }
+
+        .answer-input::placeholder {
+            color: #6b7280;
+            font-style: italic;
+            font-weight: 400;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .hint-container {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.2));
+            border: 2px solid rgba(251, 191, 36, 0.5);
+            border-radius: 16px;
+            padding: 12px 20px;
+            margin-top: 12px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s ease;
+            display: none;
+        }
+
+        .hint-container.show {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        .hint-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fbbf24;
             text-align: center;
         }
-        .header {
-            background: #333;
-            color: white;
-            padding: 15px;
-            font-size: 24px;
-        }
-        .container {
-            max-width: 600px;
-            margin: 20px auto;
-            background: white;
+
+        .feedback {
+            margin-top: 12px;
             padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            border: 2px solid;
         }
-        .question {
-            text-align: left;
-            margin-bottom: 15px;
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
         }
-        input {
-            width: 100%;
-            padding: 8px;
-            font-size: 16px;
-            margin-top: 5px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+
+        .feedback.correct {
+            background: linear-gradient(135deg, rgba(185, 16, 171, 0.2), rgba(150, 5, 138, 0.2));
+            color: #b910ae;
+            border-color: rgba(185, 16, 162, 0.5);
         }
-        .button {
-            background: #28a745;
-            color: white;
-            padding: 10px 15px;
+
+        .feedback.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .btn-submit {
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 500;
             border: none;
-            border-radius: 5px;
-            font-size: 16px;
+            border-radius: 2px;
             cursor: pointer;
-            margin-top: 10px;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            min-width: 140px;
+            background: white;
+            color: black;
         }
-        .button:hover {
-            background: #218838;
+
+        .btn-submit:hover:not(:disabled) {
+            background: #e5e5e5;
         }
-        .hint-button {
-            background: #007bff;
-            color: white;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 10px;
+
+        .btn-submit:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            color: #9ca3af;
         }
-        .hint-button:hover {
-            background: #0056b3;
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 24px 0;
         }
-        #result {
-            margin-top: 15px;
-            font-size: 18px;
-            font-weight: bold;
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #d946ef;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.05);
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #d946ef, #a855f7);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .result-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            margin: 24px 0;
+            display: none;
+        }
+
+        .result-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #d946ef;
+        }
+
+        .particle {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: #d946ef;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            animation: particleBurst 2s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-200px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .question-block {
+                padding: 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .question-block {
+                padding: 20px;
+            }
+
+            .btn-submit {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
     </style>
 </head>
-<body>
-    <div class="header">Chemistry Quiz</div>
-    <div class="container">
-        <form id="quizForm">
-            <div class="question">
-                <label>What is the chemical symbol for Gold?</label>
-                <input type="text" id="ans1">
-            </div>
-            <div class="question">
-                <label>What is the pH of pure water?</label>
-                <input type="text" id="ans2">
-            </div>
-            <div class="question">
-                <label>Which gas is required for combustion?</label>
-                <input type="text" id="ans3">
-            </div>
-            <div class="question">
-                <label>What is the lightest element?</label>
-                <input type="text" id="ans4">
-            </div>
-            <div class="question">
-                <label>Which acid is found in lemons?</label>
-                <input type="text" id="ans5">
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white">
+
+    <div class="fixed top-10% left-[-10%] w-[600px] h-[600px] bg-fuchsia-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+    <div class="fixed bottom-10% right-[-10%] w-[600px] h-[600px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 glass border-b-0 border-white/5">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl tracking-tight group">
+                <span class="font-sans font-light text-white">CHEMISTRY</span>
+                <span class="font-serif italic text-fuchsia-400 group-hover:text-fuchsia-300 transition-colors">Quiz</span>
+            </a>
+            
+            <button onclick="returnToMenu()" class="hidden md:flex items-center gap-2 border border-white/10 rounded-full px-5 py-2 text-xs uppercase tracking-widest hover:border-fuchsia-500/50 hover:bg-fuchsia-500/10 transition-all duration-500 group">
+                <i data-lucide="arrow-left" class="w-3 h-3 group-hover:-translate-x-1 transition-transform"></i>
+                <span>Back to Menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="relative min-h-screen pt-24 pb-12">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="text-center mb-12 animate-fade-in">
+                <div class="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500 animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-widest text-neutral-300">Science Challenge</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tight text-white mb-6 leading-[1.1]">
+                    <span class="block">Chemistry</span>
+                    <span class="block italic font-light bg-clip-text text-transparent bg-gradient-to-r from-white via-fuchsia-200 to-fuchsia-400 pb-2">Quiz</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-neutral-400 font-light max-w-2xl mx-auto leading-relaxed">
+                    Test your knowledge of elements and compounds
+                </p>
             </div>
 
-            <button type="button" class="button" onclick="checkAnswers()">Submit</button>
-            <button type="button" class="hint-button" onclick="openHintPage()">Show Hint</button>
-            
-            <div id="result"></div>
-        </form>
+            <div class="glass rounded-2xl p-8 md:p-12 border border-white/10 animate-fade-in max-w-4xl mx-auto">
+                <form id="quizForm"></form>
+                
+                <div class="input-section">
+                    <div class="input-container" style="display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 24px 0;">
+                        <button type="button" class="btn-submit" onclick="checkAnswers()">
+                            Submit Quiz
+                        </button>
+                        <button type="button" class="btn-submit" id="hintBtn" onclick="toggleHints()">
+                            Toggle Hints
+                        </button>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+
+                <div id="result" class="result-container">
+                    <div class="result-text"></div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-value" id="questionsCount">5</span>
+                        <div class="stat-label">Questions</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="currentScore">0</span>
+                        <div class="stat-label">Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="progressPercent">0%</span>
+                        <div class="stat-label">Progress</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
+    <footer class="bg-black border-t border-white/5 py-12 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-fuchsia-500/50 to-transparent"></div>
+        <div class="max-w-screen-2xl mx-auto px-6 text-center">
+            <a href="#" class="text-lg tracking-tight font-serif italic text-white">UNIPlay</a>
+            
+        </div>
+    </footer>
+
     <script>
-        function checkAnswers() {
-            let answers = ["au", "7", "oxygen", "hydrogen", "citric acid"];
-            let score = 0;
-            
-            for (let i = 1; i <= answers.length; i++) {
-                let userAnswer = document.getElementById("ans" + i).value.trim().toLowerCase();
-                if (userAnswer === answers[i - 1]) {
-                    score++;
+        lucide.createIcons();
+
+        const questions = [
+            { q: "What is the chemical symbol for Gold?", a: "au", hint: "Precious metal, starts with 'A'" },
+            { q: "What is the pH of pure water?", a: "7", hint: "Neutral pH value" },
+            { q: "Which gas is required for combustion?", a: "oxygen", hint: "Essential for breathing" },
+            { q: "What is the lightest element?", a: "hydrogen", hint: "First element in periodic table" },
+            { q: "Which acid is found in lemons?", a: "citric acid", hint: "Found in citrus fruits" },
+            { q: "What is the chemical formula for water?", a: "h2o", hint: "Two hydrogen, one oxygen" },
+            { q: "Which element has the atomic number 6?", a: "carbon", hint: "Found in all organic compounds" },
+            { q: "What gas do plants absorb from the atmosphere?", a: "carbon dioxide", hint: "CO₂, used in photosynthesis" },
+            { q: "What is the most abundant gas in the Earth's atmosphere?", a: "nitrogen", hint: "Makes up about 78% of air" },
+            { q: "What is NaCl commonly known as?", a: "salt", hint: "Common table seasoning" },
+            { q: "Which metal is liquid at room temperature?", a: "mercury", hint: "Used in old thermometers" },
+            { q: "What type of bond involves sharing of electrons?", a: "covalent", hint: "Not ionic bond" },
+            { q: "What is the chemical symbol for Iron?", a: "fe", hint: "From Latin 'ferrum'" },
+            { q: "Which acid is found in the stomach?", a: "hydrochloric acid", hint: "HCl, helps digest food" },
+            { q: "What is the chemical formula for methane?", a: "ch4", hint: "Natural gas, one carbon four hydrogen" },
+            { q: "What is the atomic number of oxygen?", a: "8", hint: "Number of protons in oxygen" },
+            { q: "What is the symbol for Potassium?", a: "k", hint: "From Latin 'kalium'" },
+            { q: "Which gas is known as laughing gas?", a: "nitrous oxide", hint: "N₂O, used as anesthetic" },
+            { q: "What is the chemical name of rust?", a: "iron oxide", hint: "Iron + oxygen reaction" },
+            { q: "Which element is used in light bulb filaments?", a: "tungsten", hint: "High melting point metal" }
+        ];
+
+        const selected = questions.sort(() => Math.random() - 0.5).slice(0, 5);
+        const form = document.getElementById("quizForm");
+        let answered = 0;
+        let hintsVisible = false;
+
+        selected.forEach((item, index) => {
+            const block = document.createElement("div");
+            block.className = "question-block";
+            block.innerHTML = `
+                <label class="question-label">
+                    <span class="question-number">Q${index + 1}</span>
+                    ${item.q}
+                </label>
+                <input 
+                    type="text" 
+                    id="ans${index}" 
+                    class="answer-input"
+                    placeholder="Enter your answer here..."
+                    oninput="updateProgress()"
+                    autocomplete="off"
+                >
+                <div class="hint-container" id="hint${index}">
+                    <div class="hint-text">💡 Hint: ${item.hint}</div>
+                </div>
+                <div id="feedback${index}" class="feedback"></div>
+            `;
+            form.appendChild(block);
+        });
+
+        function updateProgress() {
+            const inputs = document.querySelectorAll('.answer-input');
+            answered = 0;
+            inputs.forEach(input => {
+                if (input.value.trim() !== '') {
+                    answered++;
                 }
-            }
+            });
             
-            document.getElementById("result").innerText = `Your Score: ${score} / 5`;
+            const progress = (answered / selected.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressPercent').textContent = Math.round(progress) + '%';
         }
 
-        function openHintPage() {
-            window.location.href='hint789.html';
+        function showFeedback(element, message, type) {
+            element.textContent = message;
+            element.className = `feedback ${type} show`;
         }
+
+        function toggleHints() {
+            hintsVisible = !hintsVisible;
+            const hintContainers = document.querySelectorAll('.hint-container');
+            const hintButton = document.getElementById('hintBtn');
+            
+            hintContainers.forEach(container => {
+                if (hintsVisible) {
+                    container.classList.add('show');
+                } else {
+                    container.classList.remove('show');
+                }
+            });
+            
+            hintButton.textContent = hintsVisible ? 'Hide Hints' : 'Show Hints';
+        }
+
+        function createCelebrationEffect() {
+            const colors = ['#d946ef', '#a855f7', '#ec4899', '#f59e0b'];
+            
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (i * 24) * (Math.PI / 180);
+                const velocity = 50 + Math.random() * 40;
+                const deltaX = Math.cos(angle) * velocity;
+                const deltaY = Math.sin(angle) * velocity;
+                
+                particle.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    if (particle.parentNode) {
+                        particle.remove();
+                    }
+                }, 2000);
+            }
+        }
+
+        function checkAnswers() {
+            let score = 0;
+            let allFilled = true;
+
+            selected.forEach((item, index) => {
+                const userInput = document.getElementById(`ans${index}`).value.trim().toLowerCase();
+                const correctAnswer = item.a.toLowerCase();
+                const feedback = document.getElementById(`feedback${index}`);
+
+                if (userInput === "") {
+                    showFeedback(feedback, "Please enter an answer.", "wrong");
+                    allFilled = false;
+                } else if (userInput === correctAnswer) {
+                    showFeedback(feedback, "Correct! Great chemistry knowledge!", "correct");
+                    score = score + 10;
+                } else {
+                    showFeedback(feedback, `Wrong! Correct answer: ${item.a}`, "wrong");
+                }
+            });
+
+            document.getElementById('currentScore').textContent = score;
+
+            const resultContainer = document.getElementById("result");
+            const resultText = resultContainer.querySelector('.result-text');
+            
+            if (allFilled) {
+                const percentage = (score / 50) * 100;
+                let message = "";
+                
+                if (percentage >= 80) {
+                    message = `🧪 Chemistry Master! Your Score: ${score} / 50 (${percentage}%)`;
+                    createCelebrationEffect();
+                } else if (percentage >= 60) {
+                    message = `⚗️ Great Knowledge! Your Score: ${score} / 50 (${percentage}%)`;
+                } else {
+                    message = `🔬 Keep Studying! Your Score: ${score} / 50 (${percentage}%)`;
+                }
+                
+                resultText.textContent = message;
+                resultContainer.style.display = 'block';
+                
+                setTimeout(() => {
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 500);
+                
+            } else {
+                resultText.textContent = "Please answer all questions before submitting.";
+                resultContainer.style.display = 'block';
+            }
+        }
+
+        function returnToMenu() {
+            const score = parseInt(document.getElementById('currentScore').textContent) || 0;
+            let games = JSON.parse(sessionStorage.getItem("games")) || {};
+            games["Chemistry Quiz"] = score;
+            sessionStorage.setItem("games", JSON.stringify(games));
+            window.location.href = "index.html";
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault();
+                checkAnswers();
+            }
+        });
+
+        updateProgress();
     </script>
 </body>
 </html>

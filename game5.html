@@ -1,123 +1,775 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Number Puzzle</title>
+    <title>NumPattern - Missing Number Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            accent: '#d946ef',
+                            glow: '#4c1d95',
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(to bottom, rgba(5,5,5,0.3), rgba(5,5,5,1))',
+                        'neon-glow': 'radial-gradient(circle at center, rgba(217, 70, 239, 0.15) 0%, rgba(5, 5, 5, 0) 70%)',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            background-color: #f4f4f4;
+        * {
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            box-sizing: border-box;
         }
-        h2 {
-            margin-bottom: 10px;
+
+        ::-webkit-scrollbar {
+            width: 8px;
         }
-        p {
-            font-size: 20px;
-            font-weight: bold;
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
         }
-        input {
-            padding: 8px;
-            font-size: 16px;
-            width: 80px;
-            text-align: center;
-        }
-        .button {
-            padding: 10px 15px;
-            font-size: 16px;
-            cursor: pointer;
+        ::-webkit-scrollbar-thumb {
             background: #333;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            margin-top: 10px;
+            border-radius: 4px;
         }
-        .button:hover {
+        ::-webkit-scrollbar-thumb:hover {
             background: #555;
         }
-        #result {
-            font-size: 22px;
-            margin-top: 15px;
-            font-weight: bold;
-        }
-        #score {
-            font-size: 20px;
-            margin-top: 15px;
-            font-weight: bold;
-            color: blue;
-        }
-    </style>
-</head>
-<body>
-    <h2>Find the missing number:</h2>
-    <p id="sequence"></p>
-    <input type="number" id="answer" placeholder="?">
-    <br>
-    <button class="button" onclick="checkAnswer()">Submit</button>
-    <button class="button" onclick="resetGame()">Reset</button>
-    <h3 id="result"></h3>
-    <h3>Score: <span id="score">0</span></h3>
-    <!-- <a href="index.html" class="button">Back to Home</a> -->
-    <button class="button" onclick="finishGame()" style="background: red;">Finish Game</button>
-    <script>
-        let patterns = [
-            { sequence: [2, 4, 8, '', 32], answer: 16 },
-            { sequence: [3, 6, 12, '', 48], answer: 24 },
-            { sequence: [5, 10, 20, '', 80], answer: 40 },
-            { sequence: [1, 3, 9, '', 81], answer: 27 },
-            { sequence: [10, 20, 30, '', 50], answer: 40 },
-            { sequence: [7, 14, 28, '', 112], answer: 56 },
-            { sequence: [4, 8, 16, '', 64], answer: 32 },
-            { sequence: [9, 18, 36, '', 144], answer: 72 },
-            { sequence: [11, 22, 44, '', 176], answer: 88 },
-            { sequence: [6, 12, 24, '', 96], answer: 48 }
-        ];
 
-        let currentPattern;
-        let score = sessionStorage.getItem("numberPuzzleScore") ? parseInt(sessionStorage.getItem("numberPuzzleScore")) : 0;
-        document.getElementById("score").innerText = score;
-
-        function generatePattern() {
-            currentPattern = patterns[Math.floor(Math.random() * patterns.length)];
-            document.getElementById("sequence").innerText = currentPattern.sequence.join(", ");
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out forwards;
         }
 
-        function checkAnswer() {
-            let ans = document.getElementById("answer").value;
-            let result = document.getElementById("result");
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
 
-            if (ans == currentPattern.answer) {
-                result.innerText = "Correct!";
-                result.style.color = "green";
-                score += 10;
-                document.getElementById("score").innerText = score;
-                sessionStorage.setItem("numberPuzzleScore", score);
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #050505;
+            color: #e5e5e5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
 
-                setTimeout(() => {
-                    resetGame();
-                }, 1000);
-            } else {
-                result.innerText = "Try Again!";
-                result.style.color = "red";
+        .difficulty-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+
+        .difficulty-btn {
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            min-width: 140px;
+            background: white;
+            color: black;
+        }
+
+        .difficulty-btn:hover {
+            background: #e5e5e5;
+        }
+
+        .game-area {
+            margin: 32px 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .game-area.active {
+            opacity: 1;
+        }
+
+        .sequence-display {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 48px 24px;
+            margin: 32px 0;
+            font-size: 4rem;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 8px;
+            color: #00ff88;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .sequence-display:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+        }
+
+        .answer-input {
+            width: 280px;
+            height: 60px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e5e5e5;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .answer-input:focus {
+            border-color: #d946ef;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
+            transform: scale(1.02);
+        }
+
+        .answer-input:disabled {
+            background: rgba(255, 255, 255, 0.02);
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        .answer-input.correct-preview {
+            border-color: rgba(185, 16, 171, 0.5) !important;
+            background: rgba(185, 16, 171, 0.1) !important;
+            box-shadow: 0 0 0 4px rgba(185, 16, 171, 0.1) !important;
+        }
+
+        .answer-input.wrong-preview {
+            border-color: rgba(239, 68, 68, 0.5) !important;
+            background: rgba(239, 68, 68, 0.1) !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+        }
+
+        .btn-submit {
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            min-width: 140px;
+            background: white;
+            color: black;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: #e5e5e5;
+        }
+
+        .btn-submit:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            color: #9ca3af;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #d946ef;
+            display: block;
+            margin-bottom: 4px;
+            animation: countUp 0.5s ease-out;
+        }
+
+        @keyframes countUp {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .timer-card {
+            background: rgba(185, 23, 177, 0.05);
+            border-color: rgba(219, 34, 157, 0.2);
+            grid-column: 1 / -1;
+        }
+
+        .timer-card .stat-value {
+            color: #cf1bb1;
+            animation: timerPulse 1s ease-in-out infinite;
+        }
+
+        .timer-card .stat-label {
+            color: #f024fb;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .timer-warning {
+            background: rgba(239, 68, 68, 0.1) !important;
+            border-color: rgba(192, 35, 217, 0.3) !important;
+        }
+
+        .timer-warning .stat-value {
+            color: #ca27ac !important;
+            animation: urgentPulse 0.5s ease-in-out infinite;
+        }
+
+        .timer-warning .stat-label {
+            color: #cd44ef !important;
+        }
+
+        @keyframes urgentPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .feedback {
+            margin: 24px 0;
+            padding: 20px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            border: 2px solid;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, rgba(185, 16, 171, 0.2), rgba(150, 5, 138, 0.2));
+            color: #b910ae;
+            border-color: rgba(185, 16, 162, 0.5);
+            animation: celebration 0.6s ease-in-out;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.05) rotate(1deg); }
+            75% { transform: scale(1.05) rotate(-1deg); }
+        }
+
+        .feedback.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.5);
+            animation: shake 0.6s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback.timeout {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.2));
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.5);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border: 4px solid rgba(217, 70, 239, 0.3);
+            border-radius: 50%;
+            border-top-color: #d946ef;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 16px;
+            background: linear-gradient(135deg, #d946ef, #a855f7);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 32px 24px;
+                margin: 20px;
+            }
+
+            .sequence-display {
+                font-size: 2.5rem;
+                letter-spacing: 4px;
+                padding: 32px 16px;
+            }
+
+            .answer-input {
+                width: 220px;
+                font-size: 1.5rem;
+            }
+
+            .difficulty-buttons {
+                flex-direction: column;
+            }
+
+            .difficulty-btn {
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .timer-card {
+                grid-column: 1;
             }
         }
 
-        function resetGame() {
-            document.getElementById("answer").value = "";
-            document.getElementById("result").innerText = "";
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .game-container {
+                padding: 24px 16px;
+            }
+
+            .sequence-display {
+                font-size: 2rem;
+                letter-spacing: 2px;
+                padding: 24px 12px;
+            }
+
+            .answer-input {
+                width: 180px;
+                font-size: 1.3rem;
+            }
+
+            .input-container {
+                flex-direction: column;
+            }
+
+            .btn-submit {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white">
+
+    <div class="fixed top-10% left-[-10%] w-[600px] h-[600px] bg-fuchsia-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+    <div class="fixed bottom-10% right-[-10%] w-[600px] h-[600px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 glass border-b-0 border-white/5">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl tracking-tight group">
+                <span class="font-sans font-light text-white">UNI</span>
+                <span class="font-serif italic text-fuchsia-400 group-hover:text-fuchsia-300 transition-colors">Play</span>
+            </a>
+            
+            <button onclick="returnToMenu()" class="hidden md:flex items-center gap-2 border border-white/10 rounded-full px-5 py-2 text-xs uppercase tracking-widest hover:border-fuchsia-500/50 hover:bg-fuchsia-500/10 transition-all duration-500 group">
+                <i data-lucide="arrow-left" class="w-3 h-3 group-hover:-translate-x-1 transition-transform"></i>
+                <span>Back to Menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="relative min-h-screen pt-24 pb-12">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="text-center mb-12 animate-fade-in">
+                <div class="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500 animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-widest text-neutral-300">Pattern Recognition</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tight text-white mb-6 leading-[1.1]">
+                    <span class="block">Num</span>
+                    <span class="block italic font-light bg-clip-text text-transparent bg-gradient-to-r from-white via-fuchsia-200 to-fuchsia-400 pb-2">Pattern</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-neutral-400 font-light max-w-2xl mx-auto leading-relaxed">
+                    Find the missing number in the sequence
+                </p>
+            </div>
+
+            <div class="glass rounded-2xl p-8 md:p-12 border border-white/10 animate-fade-in max-w-3xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-serif text-white mb-6">Select Your Challenge</h2>
+                    <div class="difficulty-buttons">
+                        <button class="difficulty-btn" onclick="startGame('easy')">
+                            Easy<br><small>Simple patterns</small>
+                        </button>
+                        <button class="difficulty-btn" onclick="startGame('medium')">
+                            Medium<br><small>Complex patterns</small>
+                        </button>
+                        <button class="difficulty-btn" onclick="startGame('hard')">
+                            Hard<br><small>Expert level</small>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="game-area" id="game-area">
+                    <div id="current-difficulty" class="difficulty-badge" style="display: none;"></div>
+                    
+                    <div id="sequence" class="sequence-display">
+                        <div class="loading"></div>
+                    </div>
+
+                    <div class="input-section">
+                        <div class="input-container" style="display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap;">
+                            <input 
+                                type="number" 
+                                id="answer" 
+                                class="answer-input" 
+                                placeholder="?" 
+                                disabled
+                                oninput="highlightInput()"
+                                onkeydown="if(event.key==='Enter') checkAnswer()"
+                                autocomplete="off"
+                                aria-label="Enter your answer"
+                            >
+                            <button class="btn-submit" onclick="checkAnswer()" id="submit-btn" disabled>
+                                Submit
+                            </button>
+                            <button class="btn-submit" onclick="resetGame()" id="reset-btn" disabled>
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="result" class="feedback"></div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-value" id="score">0</span>
+                            <div class="stat-label">Score</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="level-display">-</span>
+                            <div class="stat-label">Level</div>
+                        </div>
+                        <div class="stat-card timer-card" id="timer-card" style="display: none;">
+                            <span class="stat-value" id="timer">30</span>
+                            <div class="stat-label">Seconds Left</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-black border-t border-white/5 py-12 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-fuchsia-500/50 to-transparent"></div>
+        <div class="max-w-screen-2xl mx-auto px-6 text-center">
+            <a href="#" class="text-lg tracking-tight font-serif italic text-white">UNIPlay</a>
+            
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        let currentPattern = {};
+        let score = 0;
+        let timerInterval;
+        let timeLeft = 30;
+        let currentLevel = '';
+
+        function startGame(level) {
+            currentLevel = level;
+            const gameArea = document.getElementById("game-area");
+            gameArea.classList.add('active');
+            
+            const difficultyBadge = document.getElementById("current-difficulty");
+            const difficultyLabels = {
+                easy: 'Easy Mode - Simple Patterns',
+                medium: 'Medium Mode - Complex Patterns',
+                hard: 'Hard Mode - Expert Level'
+            };
+            
+            difficultyBadge.textContent = difficultyLabels[level];
+            difficultyBadge.style.display = 'inline-block';
+
+            const levelDisplay = document.getElementById("level-display");
+            levelDisplay.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+            
             generatePattern();
         }
-        generatePattern();
-        function finishGame() {
+
+        function generatePattern() {
+            clearInterval(timerInterval);
+            const level = currentLevel;
+            let sequence = [];
+            let answer = 0;
+            let missingIndex = Math.floor(Math.random() * 3) + 1;
+
+            if (level === "easy") {
+                timeLeft = 30;
+                const start = Math.floor(Math.random() * 10);
+                const step = Math.floor(Math.random() * 4) + 1;
+                for (let i = 0; i < 5; i++) sequence.push(start + step * i);
+
+            } else if (level === "medium") {
+                timeLeft = 20;
+                const type = Math.floor(Math.random() * 4);
+
+                if (type === 0) {
+                    let n = Math.floor(Math.random() * 10);
+                    for (let i = 0; i < 5; i++) {
+                        sequence.push(n);
+                        n += (i % 2 === 0 ? 3 : 6);
+                    }
+                } else if (type === 1) {
+                    for (let i = 1; i <= 5; i++) {
+                        sequence.push(i * i + 1);
+                    }
+                } else if (type === 2) {
+                    let n = 2;
+                    for (let i = 0; i < 5; i++) {
+                        sequence.push(n);
+                        n = (i % 2 === 0) ? n * 2 : n + 1;
+                    }
+                } else {
+                    let left = 1, right = 9;
+                    for (let i = 0; i < 5; i++) {
+                        sequence.push(i % 2 === 0 ? left++ : right--);
+                    }
+                }
+
+            } else {
+                timeLeft = 15;
+                const type = Math.floor(Math.random() * 5);
+
+                if (type === 0) {
+                    sequence = [1, 1];
+                    while (sequence.length < 6) {
+                        sequence.push(sequence[sequence.length - 1] + sequence[sequence.length - 2]);
+                    }
+                    sequence.splice(3, 1, '?');
+                    currentPattern.answer = 3;
+                    currentPattern.sequence = sequence;
+                    showPattern();
+                    return;
+                } else if (type === 1) {
+                    sequence = [2, 3, 5, 7, 11, 13];
+                } else if (type === 2) {
+                    for (let i = 1; i <= 5; i++) sequence.push(i * i * i);
+                } else if (type === 3) {
+                    for (let i = 1; i <= 5; i++) sequence.push(i * i - i + 1);
+                } else {
+                    let start = Math.floor(Math.random() * 5) + 10;
+                    for (let i = 0; i < 5; i++) sequence.push(start + 11 * i);
+                }
+            }
+
+            answer = sequence[missingIndex];
+            sequence[missingIndex] = '?';
+            currentPattern = {
+                sequence: sequence,
+                answer: answer
+            };
+            showPattern();
+        }
+
+        function showPattern() {
+            const sequenceDisplay = document.getElementById("sequence");
+            
+            sequenceDisplay.innerHTML = '<div class="loading"></div>';
+            
+            setTimeout(() => {
+                sequenceDisplay.textContent = currentPattern.sequence.join(", ");
+            }, 500);
+
+            hideResult();
+            document.getElementById("answer").value = "";
+            document.getElementById("answer").className = "answer-input";
+            document.getElementById("answer").disabled = false;
+            document.getElementById("submit-btn").disabled = false;
+            document.getElementById("reset-btn").disabled = false;
+            document.getElementById("timer-card").style.display = "block";
+            
+            setTimeout(() => {
+                startTimer();
+                document.getElementById("answer").focus();
+            }, 600);
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById("answer").value;
+            if (userAnswer === "") return;
+            
+            clearInterval(timerInterval);
+            
+            if (parseInt(userAnswer) === currentPattern.answer) {
+                showResult("Perfect! Excellent work!", "correct");
+                score += 10;
+                updateScore();
+                
+                const sequenceDisplay = document.getElementById("sequence");
+                sequenceDisplay.style.animation = "celebration 0.6s ease-in-out";
+                setTimeout(() => {
+                    sequenceDisplay.style.animation = "";
+                }, 600);
+                
+                setTimeout(generatePattern, 2000);
+            } else {
+                showResult(`Not quite right! The answer was: ${currentPattern.answer}`, "wrong");
+                setTimeout(() => {
+                    hideResult();
+                    document.getElementById("answer").focus();
+                    startTimer();
+                }, 2000);
+            }
+        }
+
+        function updateScore() {
+            const scoreElement = document.getElementById("score");
+            scoreElement.textContent = score;
+            scoreElement.style.animation = "none";
+            setTimeout(() => {
+                scoreElement.style.animation = "countUp 0.5s ease-out";
+            }, 10);
+        }
+
+        function showResult(message, type) {
+            const resultDisplay = document.getElementById("result");
+            resultDisplay.textContent = message;
+            resultDisplay.className = `feedback ${type} show`;
+        }
+
+        function hideResult() {
+            const resultDisplay = document.getElementById("result");
+            resultDisplay.className = "feedback";
+        }
+
+        function resetGame() {
+            hideResult();
+            document.getElementById("answer").value = "";
+            document.getElementById("answer").className = "answer-input";
+            generatePattern();
+        }
+
+        function highlightInput() {
+            const answerInput = document.getElementById("answer");
+            const ans = answerInput.value;
+            
+            if (ans === "") {
+                answerInput.className = "answer-input";
+            } else if (parseInt(ans) === currentPattern.answer) {
+                answerInput.className = "answer-input correct-preview";
+            } else {
+                answerInput.className = "answer-input wrong-preview";
+            }
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById("timer");
+            const timerCard = document.getElementById("timer-card");
+            
+            timerDisplay.textContent = timeLeft;
+            timerCard.classList.remove("timer-warning");
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+
+                if (timeLeft <= 10) {
+                    timerCard.classList.add("timer-warning");
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showResult(`Time's up! The answer was: ${currentPattern.answer}`, "timeout");
+                    document.getElementById("answer").disabled = true;
+                    document.getElementById("submit-btn").disabled = true;
+                    setTimeout(generatePattern, 3000);
+                }
+            }, 1000);
+        }
+
+        function returnToMenu() {
             let games = JSON.parse(sessionStorage.getItem("games")) || {};
             games["Missing Number Game"] = score;
             sessionStorage.setItem("games", JSON.stringify(games));
-            alert(`Your final score: ${score}. Returning to the portal...`);
-            window.location.href = "index.html"; // Redirect back to the portal
+            window.location.href = "index.html";
         }
+
+        window.onload = () => {
+            document.getElementById("score").textContent = score;
+        };
     </script>
 </body>
 </html>

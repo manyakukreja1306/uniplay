@@ -1,86 +1,729 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Language Emoji Quiz</title>
-    <style>
-        body { font-family: Arial, sans-serif; text-align: center; background-color: #f5f5f5; }
-        .mainheader { background-color: #0077cc; color: white; padding: 20px; font-size: 24px; }
-        .container { margin: 20px auto; width: 60%; padding: 20px; background: white; border-radius: 10px; box-shadow: 2px 2px 10px rgba(0,0,0,0.1); }
-        .question { font-size: 22px; margin: 15px 0; }
-        button { padding: 10px 20px; font-size: 18px; background-color: #28a745; color: white; border: none; cursor: pointer; margin-top: 15px; }
-        button:hover { background-color: #218838; }
-        #result { font-size: 22px; font-weight: bold; margin-top: 20px; }
-        .celebration { display: none; font-size: 30px; margin-top: 20px; }
-    </style>
-</head>
-<body>
-    <div class="mainheader">Sign Language Emoji Quiz</div>
-    <div class="container">
-        <form id="quizForm">
-            <div class="question">
-                <p>What does this sign mean?<br><img src="Screenshot 2025-05-22 181021.png"></p>
-                <label><input type="radio" name="q1" value="hello"> Hello</label><br>
-                <label><input type="radio" name="q1" value="bye"> Goodbye</label><br>
-                <label><input type="radio" name="q1" value="thankyou"> Thanks</label>
-            </div>
-            <div class="question">
-                <p>What does this sign mean? <br><img src="Screenshot 2025-05-22 175250.png"></p>
-                <label><input type="radio" name="q2" value="sorry"> Excuse Me</label><br>
-                <label><input type="radio" name="q2" value="thankyou"> Thank You</label><br>
-                <label><input type="radio" name="q2" value="please"> Sit Please</label>
-            </div>
-            <div class="question">
-                <p>What does this sign mean? <br><img src="Screenshot 2025-05-22 181141.png"></p>
-                <label><input type="radio" name="q3" value="love"> Love</label><br>
-                <label><input type="radio" name="q3" value="help"> Help</label><br>
-                <label><input type="radio" name="q3" value="friend"> Friend</label>
-            </div>
-            <div class="question">
-                <p>What does this sign mean? <br> <img src="Screenshot 2025-05-22 181558.png"></p>
-                <label><input type="radio" name="q4" value="sorry"> Sorry</label><br>
-                <label><input type="radio" name="q4" value="help"> Help</label><br>
-                <label><input type="radio" name="q4" value="family"> Family</label>
-            </div>
-            <div class="question">
-                <p>What does this sign mean?<br><img src="Screenshot 2025-05-22 181729.png"></p>
-                <label><input type="radio" name="q5" value="family"> Family</label><br>
-                <label><input type="radio" name="q5" value="home"> Home</label><br>
-                <label><input type="radio" name="q5" value="welcome"> Welcome</label>
-            </div>
-            <button type="button" onclick="checkAnswers()">Submit</button>
-            <div id="result"></div>
-            <div class="celebration" id="celebration">🎉👏 Congratulations! 🎊🎶</div>
-        </form>
-        <button type="button" onclick="endGame()">Finish</button>
-    </div>
+    <title>Sign Language Quiz - 1 Minute Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        let correctAnswers = {
-            q1: "hello",
-            q2: "thankyou",
-            q3: "love",
-            q4: "help",
-            q5: "home"
-        };
-        function checkAnswers() {
-            let score = 0;
-            let totalQuestions = Object.keys(correctAnswers).length;
-            for (let key in correctAnswers) {
-                let selectedOption = document.querySelector(`input[name="${key}"]:checked`);
-                if (selectedOption && selectedOption.value === correctAnswers[key]) {
-                    score++;
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            accent: '#d946ef',
+                            glow: '#4c1d95',
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(to bottom, rgba(5,5,5,0.3), rgba(5,5,5,1))',
+                        'neon-glow': 'radial-gradient(circle at center, rgba(217, 70, 239, 0.15) 0%, rgba(5, 5, 5, 0) 70%)',
+                    }
                 }
             }
-            document.getElementById("result").innerText = "Your Score: " + score + "/" + totalQuestions;
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-            if (score === totalQuestions) {
-                document.getElementById("celebration").style.display = "block";
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #050505;
+            color: #e5e5e5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .timer-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #d946ef;
+            margin-bottom: 8px;
+            animation: timerPulse 1s ease-in-out infinite alternate;
+        }
+
+        .timer-display.warning {
+            color: #ef4444;
+            animation: timerWarning 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes timerPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        @keyframes timerWarning {
+            from { transform: scale(1); color: #ef4444; }
+            to { transform: scale(1.2); color: #dc2626; }
+        }
+
+        .timer-label {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .question-block {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: all 0.4s ease;
+            text-align: center;
+        }
+
+        .question-block:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+            transform: translateY(-6px);
+        }
+
+        .question-label {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #e5e5e5;
+            margin-bottom: 18px;
+            display: block;
+            line-height: 1.6;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #d946ef, #a855f7);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: inline-block;
+            margin-right: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .sign-image {
+            max-width: 300px;
+            max-height: 250px;
+            border-radius: 16px;
+            margin: 20px auto;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            display: block;
+        }
+
+        .sign-image:hover {
+            transform: scale(1.05);
+            border-color: rgba(217, 70, 239, 0.3);
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .answer-option {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #e5e5e5;
+        }
+
+        .answer-option:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #d946ef;
+            transform: translateX(8px);
+        }
+
+        .answer-option input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: #d946ef;
+        }
+
+        .answer-option.selected {
+            background: rgba(217, 70, 239, 0.15);
+            border-color: #d946ef;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            padding: 20px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            text-align: center;
+            border: 2px solid;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, rgba(185, 16, 171, 0.2), rgba(150, 5, 138, 0.2));
+            color: #b910ae;
+            border-color: rgba(185, 16, 162, 0.5);
+        }
+
+        .feedback.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .btn-submit {
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            min-width: 140px;
+            background: white;
+            color: black;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: #e5e5e5;
+        }
+
+        .btn-submit:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            color: #9ca3af;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #d946ef;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .particle {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: #d946ef;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            animation: particleBurst 2.5s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-250px);
             }
         }
-        function endGame(){
-            window.location.href="index.html";
+
+        .game-over-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
         }
+
+        .game-over-content {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .game-over-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #d946ef;
+            margin-bottom: 20px;
+        }
+
+        .game-over-score {
+            font-size: 1.5rem;
+            color: #e5e5e5;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .timer-container {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .btn-submit {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white">
+
+    <div class="fixed top-10% left-[-10%] w-[600px] h-[600px] bg-fuchsia-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+    <div class="fixed bottom-10% right-[-10%] w-[600px] h-[600px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+
+    <div class="timer-container">
+        <div class="timer-display" id="timerDisplay">1:00</div>
+        <div class="timer-label">Time Left</div>
+    </div>
+
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 glass border-b-0 border-white/5">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl tracking-tight group">
+                <span class="font-sans font-light text-white">UNI</span>
+                <span class="font-serif italic text-fuchsia-400 group-hover:text-fuchsia-300 transition-colors">Play</span>
+            </a>
+            
+            <button onclick="returnToMenu()" class="hidden md:flex items-center gap-2 border border-white/10 rounded-full px-5 py-2 text-xs uppercase tracking-widest hover:border-fuchsia-500/50 hover:bg-fuchsia-500/10 transition-all duration-500 group">
+                <i data-lucide="arrow-left" class="w-3 h-3 group-hover:-translate-x-1 transition-transform"></i>
+                <span>Back to Menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="relative min-h-screen pt-24 pb-12">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="text-center mb-12 animate-fade-in">
+                <div class="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500 animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-widest text-neutral-300">1 Minute Challenge</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tight text-white mb-6 leading-[1.1]">
+                    <span class="block">Sign Language</span>
+                    <span class="block italic font-light bg-clip-text text-transparent bg-gradient-to-r from-white via-fuchsia-200 to-fuchsia-400 pb-2">Quiz</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-neutral-400 font-light max-w-2xl mx-auto leading-relaxed">
+                    Test your sign language knowledge in 60 seconds!
+                </p>
+            </div>
+
+            <div class="glass rounded-2xl p-8 md:p-12 border border-white/10 animate-fade-in max-w-4xl mx-auto">
+                <div id="currentQuestion" class="question-block">
+                    <!-- Questions will be loaded here dynamically -->
+                </div>
+                
+                <div class="input-section">
+                    <div class="input-container" style="display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 24px 0;">
+                        <button type="button" class="btn-submit" onclick="submitAnswer()">
+                            Submit Answer
+                        </button>
+                        <button type="button" class="btn-submit" onclick="nextQuestion()">
+                            Next Question
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-value" id="currentQuestionNum">1</span>
+                        <div class="stat-label">Question</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="currentScore">0</span>
+                        <div class="stat-label">Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="totalAnswered">0</span>
+                        <div class="stat-label">Answered</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-over-overlay" id="gameOverOverlay">
+        <div class="game-over-content">
+            <div class="game-over-title">⏰ Time's Up!</div>
+            <div class="game-over-score" id="finalScore">Your Score: 0/0</div>
+            <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+                <button class="btn-submit" onclick="restartGame()">Play Again</button>
+                <button class="btn-submit" onclick="finishGame()">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-black border-t border-white/5 py-12 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-fuchsia-500/50 to-transparent"></div>
+        <div class="max-w-screen-2xl mx-auto px-6 text-center">
+            <a href="#" class="text-lg tracking-tight font-serif italic text-white">UNIPlay</a>
+            
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        const allQuestions = [
+            {
+                question: "What does this sign mean?",
+                image: "1.png",
+                options: ["Hello", "Goodbye", "Thanks"],
+                correct: "hello"
+            },
+            {
+                question: "What does this sign mean?",
+                image: "2.png", 
+                options: ["Excuse Me", "Thank You", "Sit Please"],
+                correct: "thankyou"
+            },
+            {
+                question: "What does this sign mean?",
+                image: "3.png",
+                options: ["Love", "Help", "Friend"],
+                correct: "love"
+            },
+            {
+                question: "What does this sign mean?",
+                image: "4.png",
+                options: ["Sorry", "Help", "Family"],
+                correct: "help"
+            },
+            {
+                question: "What does this sign mean?",
+                image: "5.png",
+                options: ["Family", "Home", "Welcome"],
+                correct: "home"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalAnswered = 0;
+        let timeLeft = 60;
+        let timerInterval;
+        let gameActive = true;
+        let selectedAnswer = null;
+        let questionsPool = [];
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function initGame() {
+            questionsPool = shuffleArray(allQuestions);
+            currentQuestionIndex = 0;
+            score = 0;
+            totalAnswered = 0;
+            timeLeft = 60;
+            gameActive = true;
+            selectedAnswer = null;
+            
+            updateStats();
+            loadCurrentQuestion();
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById('timerDisplay');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 10) {
+                    timerDisplay.classList.add('warning');
+                } else {
+                    timerDisplay.classList.remove('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function loadCurrentQuestion() {
+            if (currentQuestionIndex >= questionsPool.length) {
+                endGame();
+                return;
+            }
+
+            const question = questionsPool[currentQuestionIndex];
+            const questionContainer = document.getElementById('currentQuestion');
+            
+            questionContainer.innerHTML = `
+                <label class="question-label">
+                    <span class="question-number">Q${totalAnswered + 1}</span>
+                    ${question.question}
+                </label>
+                <img src="${question.image}" alt="Sign language gesture" class="sign-image">
+                <div class="answer-options" id="answerOptions">
+                    ${question.options.map((option, index) => `
+                        <label class="answer-option" onclick="selectAnswer('${option.toLowerCase()}', this)">
+                            <input type="radio" name="currentAnswer" value="${option.toLowerCase()}">
+                            ${option}
+                        </label>
+                    `).join('')}
+                </div>
+                <div id="currentFeedback" class="feedback"></div>
+            `;
+            
+            selectedAnswer = null;
+            document.getElementById('currentQuestionNum').textContent = totalAnswered + 1;
+        }
+
+        function selectAnswer(answer, element) {
+            if (!gameActive) return;
+            
+            document.querySelectorAll('.answer-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            element.querySelector('input[type="radio"]').checked = true;
+            selectedAnswer = answer;
+        }
+
+        function submitAnswer() {
+            if (!gameActive || selectedAnswer === null) {
+                showFeedback('currentFeedback', '⚠️ Please select an answer first!', 'wrong');
+                return;
+            }
+
+            const currentQuestion = questionsPool[currentQuestionIndex];
+            const feedback = document.getElementById('currentFeedback');
+            
+            totalAnswered++;
+            
+            if (selectedAnswer === currentQuestion.correct.toLowerCase()) {
+                score = score + 10;
+                showFeedback(feedback, '🎉 Correct! Well done!', 'correct');
+                createCelebrationEffect();
+            } else {
+                const correctOption = currentQuestion.options.find(opt => opt.toLowerCase() === currentQuestion.correct.toLowerCase());
+                showFeedback(feedback, `❌ Wrong! Correct answer: ${correctOption}`, 'wrong');
+            }
+            
+            updateStats();
+            
+            setTimeout(() => {
+                if (gameActive) {
+                    nextQuestion();
+                }
+            }, 2000);
+        }
+
+        function nextQuestion() {
+            if (!gameActive) return;
+            currentQuestionIndex++;
+            if (currentQuestionIndex >= questionsPool.length) {
+                endGame();
+            } else {
+                loadCurrentQuestion();
+            }
+        }
+
+        function showFeedback(element, message, type) {
+            element.textContent = message;
+            element.className = `feedback ${type} show`;
+            
+            setTimeout(() => {
+                element.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('totalAnswered').textContent = totalAnswered;
+        }
+
+        function createCelebrationEffect() {
+            const colors = ['#d946ef', '#a855f7', '#ec4899', '#f59e0b'];
+            
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (i * 24) * (Math.PI / 180);
+                const velocity = 60 + Math.random() * 40;
+                const deltaX = Math.cos(angle) * velocity;
+                const deltaY = Math.sin(angle) * velocity;
+                
+                particle.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    if (particle.parentNode) {
+                        particle.remove();
+                    }
+                }, 2500);
+            }
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            
+            const gameOverOverlay = document.getElementById('gameOverOverlay');
+            const finalScoreElement = document.getElementById('finalScore');
+            finalScoreElement.textContent = `Your Score: ${score}/${totalAnswered}`;
+            gameOverOverlay.style.display = 'flex';
+        }
+
+        function restartGame() {
+            const gameOverOverlay = document.getElementById('gameOverOverlay');
+            gameOverOverlay.style.display = 'none';
+            initGame();
+        }
+
+        function finishGame() {
+            let games = JSON.parse(sessionStorage.getItem("games")) || {};
+            games["Sign Language Quiz"] = score;
+            sessionStorage.setItem("games", JSON.stringify(games));
+            window.location.href = "index.html";
+        }
+
+        function returnToMenu() {
+            let games = JSON.parse(sessionStorage.getItem("games")) || {};
+            games["Sign Language Quiz"] = score;
+            sessionStorage.setItem("games", JSON.stringify(games));
+            window.location.href = "index.html";
+        }
+
+        window.onload = initGame;
     </script>
 </body>
 </html>

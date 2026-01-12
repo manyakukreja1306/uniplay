@@ -1,195 +1,729 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Capital Quiz</title>
+    <title>Capital Quiz - World Geography Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            accent: '#d946ef',
+                            glow: '#4c1d95',
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-gradient': 'linear-gradient(to bottom, rgba(5,5,5,0.3), rgba(5,5,5,1))',
+                        'neon-glow': 'radial-gradient(circle at center, rgba(217, 70, 239, 0.15) 0%, rgba(5, 5, 5, 0) 70%)',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body {
-            background-image: url('world.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            font-family: 'Poppins', sans-serif;
+        * {
             margin: 0;
             padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #050505;
+            color: #e5e5e5;
             min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .question-block {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .question-block:hover {
+            transform: translateY(-4px);
+            border-color: rgba(217, 70, 239, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .question-label {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #e5e5e5;
+            margin-bottom: 18px;
+            display: block;
+            line-height: 1.6;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #d946ef, #a855f7);
             color: white;
+            padding: 10px 18px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: inline-block;
+            margin-right: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            box-shadow: 0 4px 12px rgba(217, 70, 239, 0.3);
         }
 
-        .header {
-            text-align: center;
-            font-size: 40px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            letter-spacing: 2px;
-            color: #c6d3d8;
-        }
-
-        .subtitle {
-            text-align: center;
-            font-size: 22px;
-            font-weight: bold;
-            background-color: rgba(0, 0, 0, 0.8);
-            padding: 10px;
-            border-radius: 10px;
-            width: 80%;
-            max-width: 600px;
-        }
-
-        .quiz-container {
-            background: rgba(211, 211, 211, 0.9);
-            padding: 25px;
-            border-radius: 15px;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-            border: 2px solid black;
-            margin-top: 20px;
-        }
-
-        .question {
-            margin-bottom: 15px;
-            text-align: center;
+        .answer-input {
+            width: 100%;
+            padding: 20px 26px;
             font-size: 18px;
-            font-weight: bold;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e5e5e5;
+            outline: none;
+            transition: all 0.3s ease;
+            margin-top: 14px;
+        }
+
+        .answer-input:focus {
+            border-color: #d946ef;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .answer-input::placeholder {
+            color: #6b7280;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .hint-container {
+            background: linear-gradient(135deg, rgba(254, 243, 199, 0.1), rgba(253, 230, 138, 0.1));
+            border: 2px solid rgba(245, 158, 11, 0.3);
+            border-radius: 16px;
+            padding: 12px 20px;
+            margin-top: 12px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s ease;
+        }
+
+        .hint-container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hint-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fbbf24;
+            text-align: center;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            padding: 14px 22px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.4s ease;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2));
+            color: #10b981;
+            border: 2px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .feedback.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.2));
+            color: #ef4444;
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 32px 0;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0.5px;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: white;
             color: black;
         }
 
-        .question input {
-            width: 90%;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
+        .btn-primary:hover {
+            background: #e5e5e5;
+        }
+
+        .btn-info {
+            background: white;
+            color: black;
+        }
+
+        .btn-info:hover {
+            background: #e5e5e5;
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, rgba(217, 70, 239, 0.1), rgba(168, 85, 247, 0.1));
+            padding: 24px;
+            border-radius: 20px;
+            border: 2px solid rgba(217, 70, 239, 0.3);
             text-align: center;
-            background-color: #2b2b2b;
-            color: white;
-            outline: none;
-            transition: background 0.3s ease-in-out;
+            margin: 24px 0;
+            position: relative;
+            overflow: hidden;
         }
 
-        input:focus {
-            background-color: #3d3d3d;
+        .result-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #d946ef;
         }
 
-        .button-container {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
         }
 
-        button {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.3s ease-in-out;
-        }
-        .finish-btn{
-            background: red;
-            color:white;
-            margin-right:10px ;
-        }
-        .hint-btn {
-            background: #444;
-            color: white;
-            margin-left: 10px;
+        .progress-fill {
+            background: linear-gradient(90deg, #d946ef, #a855f7);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
         }
 
-        .hint-btn:hover {
-            background: #666;
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
         }
 
-        .submit-btn {
-            background: #00AEEF;
-            color: white;
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
         }
 
-        .submit-btn:hover {
-            background: #008FCC;
+        .quiz-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 24px 0;
         }
 
-        #result {
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
             text-align: center;
-            font-size: 20px;
-            font-weight: bold;
-            margin-top: 15px;
-            color:olive;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(217, 70, 239, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #d946ef;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #d946ef;
+            border-radius: 50%;
+            animation: particleBurst 2s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) translateY(-200px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 32px 24px;
+                margin: 20px;
+            }
+
+            .question-block {
+                padding: 24px;
+            }
+
+            .buttons-container {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .quiz-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .game-container {
+                padding: 24px 16px;
+            }
+
+            .question-block {
+                padding: 20px;
+            }
+
+            .btn {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+
+            .quiz-stats {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
-<body>
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-white">
 
-    <div class="header">QUIZ !</div>
-    <div class="subtitle">GUESS THE CAPITAL!</div>
+    <div class="fixed top-10% left-[-10%] w-[600px] h-[600px] bg-fuchsia-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+    <div class="fixed bottom-10% right-[-10%] w-[600px] h-[600px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none"></div>
 
-    <div class="quiz-container">
-        <form id="quizForm">
-            <div class="question">
-                <label for="ans1">INDIA</label>
-                <input type="text" id="ans1" name="ans1" placeholder="NAME THE CAPTAL!">
-            </div>
-            <div class="question">
-                <label for="ans2">GERMANY</label>
-                <input type="text" id="ans2" name="ans2" placeholder="NAME THE CAPITAL!">
-            </div>
-            <div class="question">
-                <label for="ans3">CHINA</label>
-                <input type="text" id="ans3" name="ans3" placeholder="NAME THE CAPITAL!">
-            </div>
-            <div class="question">
-                <label for="ans4">JAPAN</label>
-                <input type="text" id="ans4" name="ans4" placeholder="NAME THE CAPITAL!">
-            </div>
-            <div class="question">
-                <label for="ans5">FRANCE</label>
-                <input type="text" id="ans5" name="ans5" placeholder="NAME THE CAPITAL!">
-            </div>
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 glass border-b-0 border-white/5">
+        <div class="max-w-screen-2xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-xl tracking-tight group">
+                <span class="font-sans font-light text-white">UNI</span>
+                <span class="font-serif italic text-fuchsia-400 group-hover:text-fuchsia-300 transition-colors">Play</span>
+            </a>
             
-            <div class="button-container">
-                <button type="button" class="hint-btn" onclick="showHint()">Hint</button>
-                <button type="button" class="submit-btn" onclick="checkAnswers()">Submit</button>
+            <button onclick="returnToMenu()" class="hidden md:flex items-center gap-2 border border-white/10 rounded-full px-5 py-2 text-xs uppercase tracking-widest hover:border-fuchsia-500/50 hover:bg-fuchsia-500/10 transition-all duration-500 group">
+                <i data-lucide="arrow-left" class="w-3 h-3 group-hover:-translate-x-1 transition-transform"></i>
+                <span>Back to Menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="relative min-h-screen pt-24 pb-12">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="text-center mb-12 animate-fade-in">
+                <div class="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500 animate-pulse"></span>
+                    <span class="text-xs uppercase tracking-widest text-neutral-300">World Geography Challenge</span>
+                </div>
                 
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif tracking-tight text-white mb-6 leading-[1.1]">
+                    <span class="block">Capital</span>
+                    <span class="block italic font-light bg-clip-text text-transparent bg-gradient-to-r from-white via-fuchsia-200 to-fuchsia-400 pb-2">Quiz</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-neutral-400 font-light max-w-2xl mx-auto leading-relaxed">
+                    Test Your World Geography Knowledge
+                </p>
             </div>
-            
-            <div id="result"></div>
-        </form>
-        <div class="button-container"><button class="finish-btn" onclick="finishGame()" style="background: red;">Finish Game</button></div>
-        
-        
+
+            <div class="glass rounded-2xl p-8 md:p-12 border border-white/10 animate-fade-in max-w-5xl mx-auto">
+                <form id="quizForm"></form>
+                
+                <div class="buttons-container">
+                    <button type="button" class="btn btn-primary" onclick="checkAnswers()">
+                        Submit Quiz
+                    </button>
+                    <button type="button" class="btn btn-info" onclick="toggleHints()">
+                        Toggle Hints
+                    </button>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+
+                <div id="result" class="result-container" style="display: none;">
+                    <div class="result-text"></div>
+                </div>
+
+                <div class="quiz-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="questionsCount">5</span>
+                        <div class="stat-label">Questions</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="currentScore">0</span>
+                        <div class="stat-label">Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="progressPercent">0%</span>
+                        <div class="stat-label">Progress</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
+    <footer class="bg-black border-t border-white/5 py-12 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-fuchsia-500/50 to-transparent"></div>
+        <div class="max-w-screen-2xl mx-auto px-6 text-center">
+            <a href="#" class="text-lg tracking-tight font-serif italic text-white">UNIPlay</a>
+            
+        </div>
+    </footer>
+
     <script>
-        let score=0;
-        function checkAnswers() {
-            let correctAnswers = ["new delhi", "berlin", "beijing", "tokyo", "paris"];
-            let score = 0;
-            
-            for (let i = 1; i <= correctAnswers.length; i++) {
-                let userAnswer = document.getElementById("ans" + i).value.trim().toLowerCase();
-                if (userAnswer === correctAnswers[i - 1]) {
-                    score++;
-                }
+        lucide.createIcons();
+
+        const allQuestions = [
+            { country: "India", capital: "new delhi", hint: "Starts with 'N'" },
+            { country: "Germany", capital: "berlin", hint: "Starts with 'B'" },
+            { country: "China", capital: "beijing", hint: "Starts with 'B'" },
+            { country: "Japan", capital: "tokyo", hint: "Starts with 'T'" },
+            { country: "France", capital: "paris", hint: "Starts with 'P'" },
+            { country: "Australia", capital: "canberra", hint: "Starts with 'C'" },
+            { country: "Brazil", capital: "brasilia", hint: "Starts with 'B'" },
+            { country: "Canada", capital: "ottawa", hint: "Starts with 'O'" },
+            { country: "Italy", capital: "rome", hint: "Starts with 'R'" },
+            { country: "Russia", capital: "moscow", hint: "Starts with 'M'" },
+            { country: "United Kingdom", capital: "london", hint: "Starts with 'L'" },
+            { country: "United States", capital: "washington dc", hint: "Starts with 'W'" },
+            { country: "Argentina", capital: "buenos aires", hint: "Starts with 'B'" },
+            { country: "Mexico", capital: "mexico city", hint: "Starts with 'M'" },
+            { country: "Spain", capital: "madrid", hint: "Starts with 'M'" },
+            { country: "South Africa", capital: "pretoria", hint: "Starts with 'P'" },
+            { country: "South Korea", capital: "seoul", hint: "Starts with 'S'" },
+            { country: "Thailand", capital: "bangkok", hint: "Starts with 'B'" },
+            { country: "Turkey", capital: "ankara", hint: "Starts with 'A'" },
+            { country: "Egypt", capital: "cairo", hint: "Starts with 'C'" },
+            { country: "Sweden", capital: "stockholm", hint: "Starts with 'S'" },
+            { country: "Norway", capital: "oslo", hint: "Starts with 'O'" },
+            { country: "Netherlands", capital: "amsterdam", hint: "Starts with 'A'" },
+            { country: "New Zealand", capital: "wellington", hint: "Starts with 'W'" },
+            { country: "Portugal", capital: "lisbon", hint: "Starts with 'L'" },
+            { country: "Switzerland", capital: "bern", hint: "Starts with 'B'" },
+            { country: "Indonesia", capital: "jakarta", hint: "Starts with 'J'" },
+            { country: "Vietnam", capital: "hanoi", hint: "Starts with 'H'" },
+            { country: "Saudi Arabia", capital: "riyadh", hint: "Starts with 'R'" },
+            { country: "Pakistan", capital: "islamabad", hint: "Starts with 'I'" },
+            { country: "Bangladesh", capital: "dhaka", hint: "Starts with 'D'" },
+            { country: "Malaysia", capital: "kuala lumpur", hint: "Starts with 'K'" },
+            { country: "Iran", capital: "tehran", hint: "Starts with 'T'" },
+            { country: "Iraq", capital: "baghdad", hint: "Starts with 'B'" },
+            { country: "Ukraine", capital: "kyiv", hint: "Starts with 'K'" },
+            { country: "Poland", capital: "warsaw", hint: "Starts with 'W'" },
+            { country: "Greece", capital: "athens", hint: "Starts with 'A'" },
+            { country: "Czech Republic", capital: "prague", hint: "Starts with 'P'" },
+            { country: "Hungary", capital: "budapest", hint: "Starts with 'B'" },
+            { country: "Ireland", capital: "dublin", hint: "Starts with 'D'" },
+            { country: "Belgium", capital: "brussels", hint: "Starts with 'B'" },
+            { country: "Denmark", capital: "copenhagen", hint: "Starts with 'C'" },
+            { country: "Finland", capital: "helsinki", hint: "Starts with 'H'" },
+            { country: "Israel", capital: "jerusalem", hint: "Starts with 'J'" },
+            { country: "Morocco", capital: "rabat", hint: "Starts with 'R'" },
+            { country: "Peru", capital: "lima", hint: "Starts with 'L'" },
+            { country: "Chile", capital: "santiago", hint: "Starts with 'S'" },
+            { country: "Colombia", capital: "bogota", hint: "Starts with 'B'" },
+            { country: "Venezuela", capital: "caracas", hint: "Starts with 'C'" },
+        ];
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
             }
+            return array;
+        }
+
+        const selectedQuestions = shuffle([...allQuestions]).slice(0, 5);
+        const quizForm = document.getElementById("quizForm");
+        let answered = 0;
+
+        selectedQuestions.forEach((item, index) => {
+            const block = document.createElement("div");
+            block.className = "question-block";
+            block.innerHTML = `
+                <label class="question-label">
+                    <span class="question-number">Q${index + 1}</span>
+                    What is the capital of ${item.country}?
+                </label>
+                <input 
+                    type="text" 
+                    id="ans${index}" 
+                    class="answer-input"
+                    placeholder="Enter the capital city name..."
+                    oninput="updateProgress()"
+                    autocomplete="off"
+                >
+                <div class="hint-container" id="hint${index}" style="display: none;">
+                    <div class="hint-text">Hint: ${item.hint}</div>
+                </div>
+                <div id="feedback${index}" class="feedback"></div>
+            `;
+            quizForm.appendChild(block);
+        });
+
+        function updateProgress() {
+            const inputs = document.querySelectorAll('.answer-input');
+            answered = 0;
+            inputs.forEach(input => {
+                if (input.value.trim() !== '') {
+                    answered++;
+                }
+            });
             
-            document.getElementById("result").innerText = "Your Score: " + score + "/5";
+            const progress = (answered / selectedQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressPercent').innerText = Math.round(progress) + '%';
         }
 
-        function showHint() {
-            window.location.href = 'hint1.html';
+        function showFeedback(element, message, type) {
+            element.innerText = message;
+            element.className = `feedback ${type} show`;
         }
-        function finishGame() {
-            alert(`Returning to the portal...`);
-            window.location.href = 'index.html'; 
+
+        function createCelebrationEffect() {
+            const colors = ['#d946ef', '#a855f7', '#f59e0b', '#ec4899'];
+            
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (i * 24) * (Math.PI / 180);
+                const velocity = 50 + Math.random() * 40;
+                const deltaX = Math.cos(angle) * velocity;
+                const deltaY = Math.sin(angle) * velocity;
+                
+                particle.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    if (particle.parentNode) {
+                        particle.remove();
+                    }
+                }, 2000);
+            }
         }
+
+        function checkAnswers() {
+            let score = 0;
+            let allFilled = true;
+
+            selectedQuestions.forEach((item, index) => {
+                const userInput = document.getElementById(`ans${index}`).value.trim().toLowerCase();
+                const correctAnswer = item.capital.toLowerCase();
+                const feedback = document.getElementById(`feedback${index}`);
+
+                if (userInput === "") {
+                    showFeedback(feedback, "Please enter an answer.", "wrong");
+                    allFilled = false;
+                } else if (userInput === correctAnswer) {
+                    showFeedback(feedback, "Correct! Excellent geography knowledge!", "correct");
+                    score = score + 1;
+                } else {
+                    showFeedback(feedback, `Wrong! Correct answer: ${item.capital}`, "wrong");
+                }
+            });
+
+            document.getElementById('currentScore').innerText = score;
+
+            const resultContainer = document.getElementById("result");
+            const resultText = resultContainer.querySelector('.result-text');
+            
+            if (allFilled) {
+                const percentage = (score / 5) * 100;
+                let message = "";
+                
+                if (percentage >= 80) {
+                    message = `Geography Master! Your Score: ${score} / 5`;
+                    createCelebrationEffect();
+                } else if (percentage >= 60) {
+                    message = `Great Knowledge! Your Score: ${score} / 5`;
+                } else {
+                    message = `Keep Exploring! Your Score: ${score} / 5`;
+                }
+                
+                resultText.innerText = message;
+                resultContainer.style.display = 'block';
+                
+                setTimeout(() => {
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 500);
+
+                if (!window.gameData) {
+                    window.gameData = { games: {} };
+                }
+                window.gameData.games = window.gameData.games || {};
+                window.gameData.games["Capital Quiz"] = score;
+                
+            } else {
+                resultText.innerText = "Please answer all questions before submitting.";
+                resultContainer.style.display = 'block';
+            }
+        }
+
+        function returnToMenu() {
+            const score = parseInt(document.getElementById('currentScore').innerText) || 0;
+            let games = JSON.parse(sessionStorage.getItem("games")) || {};
+            games["Capital Quiz"] = score;
+            sessionStorage.setItem("games", JSON.stringify(games));
+            window.location.href = "index.html";
+        }
+
+        let hintsVisible = false;
+
+        function toggleHints() {
+            hintsVisible = !hintsVisible;
+            const hintContainers = document.querySelectorAll('.hint-container');
+            const hintButton = document.querySelector('.btn-info');
+            
+            hintContainers.forEach(container => {
+                if (hintsVisible) {
+                    container.style.display = 'block';
+                    setTimeout(() => {
+                        container.classList.add('show');
+                    }, 100);
+                } else {
+                    container.classList.remove('show');
+                    setTimeout(() => {
+                        container.style.display = 'none';
+                    }, 400);
+                }
+            });
+            
+            hintButton.innerHTML = hintsVisible ? 'Hide Hints' : 'Show Hints';
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault();
+                checkAnswers();
+            }
+        });
+
+        updateProgress();
+
+        document.querySelectorAll('.answer-input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+
+        document.querySelectorAll('.answer-input').forEach(input => {
+            input.addEventListener('input', function() {
+                this.style.borderColor = '#d946ef';
+                setTimeout(() => {
+                    if (this.value.trim() === '') {
+                        this.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    }
+                }, 300);
+            });
+        });
     </script>
-
 </body>
 </html>
